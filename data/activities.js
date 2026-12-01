@@ -243,6 +243,11 @@ const ACTIVITIES = {
   },
   "courses": [
     {
+      "title": "The Power of Where Communicating with Maps",
+      "year": "2026",
+      "certificatePath": "certifications/Course and Softwares/2026 - MOOOC - ESRI - The Power of Where Communicating with Maps.pdf"
+    },
+    {
       "title": "Global Warming and Disaster Prevention in Agriculture (TNAU – NAHEP)",
       "year": "2023",
       "certificatePath": "certifications/Course and Softwares/Course - NAHEP - Global Warming and Disatser Prevention (0+1)_page_1.jpg"
