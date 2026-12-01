@@ -1,11 +1,11 @@
 {
- "citations": 94,
+ "citations": 101,
  "h_index": 2,
- "i10_index": 1,
+ "i10_index": 2,
  "since_year": 2021,
- "citations_since": 94,
+ "citations_since": 101,
  "h_index_since": 2,
- "i10_index_since": 1,
+ "i10_index_since": 2,
  "graph": [
   {
    "year": 2025,
@@ -13,7 +13,7 @@
   },
   {
    "year": 2026,
-   "citations": 57
+   "citations": 64
   }
  ],
  "profile_url": "https://scholar.google.com/citations?user=HGfTEjkAAAAJ&hl=en",
@@ -24,7 +24,7 @@
    "authors": "K Kanna, K Ramalingam, P Pazhanivelan, R Jagadeeswaran, PC Prabu",
    "publication": "Journal of Agricultural Engineering 55 (4), 2024",
    "year": "2024",
-   "cited_by": 84,
+   "cited_by": 89,
    "cited_by_link": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=4006049037578166183",
    "cites_id": "4006049037578166183"
   },
@@ -34,7 +34,7 @@
    "authors": "R Kumaraperumal, MN Raj, S Pazhanivelan, M Jagadesh, D Selvi, ...",
    "publication": "Earth Science Informatics 18 (1), 13, 2025",
    "year": "2025",
-   "cited_by": 9,
+   "cited_by": 11,
    "cited_by_link": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=2360083267668448160",
    "cites_id": "2360083267668448160"
   },
@@ -157,10 +157,10 @@
   },
   {
    "name": "Nivas Raj Moorthi",
-   "affiliations": "Senior Research Fellow",
+   "affiliations": "Postdoctoral Fellow at IIT Madras",
    "link": "https://scholar.google.com/citations?user=KQTIH08AAAAJ&hl=en"
   }
  ],
  "source": "Google Scholar (via SerpApi)",
- "updated": "2026-11-06"
+ "updated": "2026-12-01"
 }

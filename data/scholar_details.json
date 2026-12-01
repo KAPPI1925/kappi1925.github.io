@@ -1,0 +1,162 @@
+{
+ "items": {
+  "HGfTEjkAAAAJ:j2GSQqY3pL0C": {
+   "title": "YOLO deep learning algorithm for object detection in agriculture: a review",
+   "link": "https://www.agroengineering.org/jae/article/view/1641",
+   "authors": "Kamalesh Kanna, Kumaraperumal Ramalingam, P Pazhanivelan, R Jagadeeswaran, PC Prabu",
+   "publication_date": "2024/12/13",
+   "journal": "Journal of Agricultural Engineering",
+   "conference": null,
+   "book": null,
+   "volume": "55",
+   "issue": "4",
+   "pages": null,
+   "publisher": "Page Press",
+   "resources": [
+    {
+     "title": "from agroengineering.org",
+     "file_format": "HTML",
+     "link": "https://www.agroengineering.org/jae/article/view/1641"
+    }
+   ],
+   "per_year": [
+    {
+     "year": 2025,
+     "citations": 29
+    },
+    {
+     "year": 2026,
+     "citations": 59
+    }
+   ],
+   "total": 89
+  },
+  "HGfTEjkAAAAJ:Ei5r6KrKXVQC": {
+   "title": "Data mining techniques for LULC analysis using sparse labels and multisource data integration for the hilly terrain of Nilgiris district, Tamil Nadu, India",
+   "link": "https://link.springer.com/article/10.1007/s12145-024-01586-y",
+   "authors": "Ramalingam Kumaraperumal, Moorthi Nivas Raj, Sellaperumal Pazhanivelan, M Jagadesh, Duraisamy Selvi, Dhanaraju Muthumanickam, Ramasamy Jagadeeswaran, A Karthikkumar, S Kamalesh Kanna",
+   "publication_date": "2025/1",
+   "journal": "Earth Science Informatics",
+   "conference": null,
+   "book": null,
+   "volume": "18",
+   "issue": "1",
+   "pages": "13",
+   "publisher": "Springer Berlin Heidelberg",
+   "resources": [],
+   "per_year": [
+    {
+     "year": 2025,
+     "citations": 7
+    },
+    {
+     "year": 2026,
+     "citations": 4
+    }
+   ],
+   "total": 11
+  },
+  "HGfTEjkAAAAJ:GO5CT2y9xrEC": {
+   "title": "Soil order classification using deep learning architecture and multimodal covariate integration",
+   "link": "https://ieeexplore.ieee.org/abstract/document/10984388/",
+   "authors": "Nivas Raj Moorthi, Kumaraperumal Ramalingam, Muthumanickam Dhanraju, Jagadeeswaran Ramasamy, Pj Prajesh, S Kamalesh Kanna",
+   "publication_date": "2024/12/2",
+   "journal": null,
+   "conference": "2024 IEEE India Geoscience and Remote Sensing Symposium (InGARSS)",
+   "book": null,
+   "volume": null,
+   "issue": null,
+   "pages": "1-4",
+   "publisher": "IEEE",
+   "resources": [],
+   "per_year": [
+    {
+     "year": 2026,
+     "citations": 1
+    }
+   ],
+   "total": 1
+  },
+  "HGfTEjkAAAAJ:PQYwNx7RetkC": {
+   "title": "Beyond Parallel Trends: A Confounder-Adjusted, Spatially Explicit Test of Climate–Land-Use Associations in a Western Ghats-Adjacent Semi-Arid District, South India",
+   "link": "https://hal.science/hal-05769125/",
+   "authors": "M Vasanthakumar, R Sakthivel, Kamalesh Kanna Shanmuganathan, A Mathesh Siva, A Geethakarthi",
+   "publication_date": "2026/9/28",
+   "journal": "Asian Journal of Geographical Research",
+   "conference": null,
+   "book": null,
+   "volume": "9",
+   "issue": "4",
+   "pages": "153-163",
+   "publisher": null,
+   "resources": [],
+   "per_year": [],
+   "total": null
+  },
+  "HGfTEjkAAAAJ:Ui6Ig_dFDbcC": {
+   "title": "Geospatial methods for SDG aligned natural resource management through bibliometric and systematic review",
+   "link": "https://link.springer.com/article/10.1007/s43621-026-04510-0",
+   "authors": "M Ajay Prakash, KP Ragunath, S Pazhanivelan, D Muthumanickam, AP Sivamurugan, G Vanitha, Fawaz Parapurath, S Kamalesh Kanna, D Sivakumar, Kumar Veluswamy",
+   "publication_date": "2026/9/26",
+   "journal": null,
+   "conference": null,
+   "book": null,
+   "volume": null,
+   "issue": null,
+   "pages": null,
+   "publisher": "Springer International Publishing",
+   "resources": [],
+   "per_year": [],
+   "total": null
+  },
+  "HGfTEjkAAAAJ:oR5SthnA400C": {
+   "title": "Coastal Vulnerability Mapping Using Multi-criteria Decision Making (MCDM) Process",
+   "link": "https://link.springer.com/chapter/10.1007/978-3-032-20076-1_8",
+   "authors": "Kamalesh Kanna Shanmuganathan, Sivakumar Palraj, Athira A Nair, VP Nithya Segar, Avinash Kanagaraj, Manimaran Gajendiran, Bharathi Mohandass",
+   "publication_date": "2026/7/2",
+   "journal": null,
+   "conference": null,
+   "book": "Geospatial Application of Coastal Hazards: Monitoring, Mitigation, Adaptation and Prediction",
+   "volume": null,
+   "issue": null,
+   "pages": "163-189",
+   "publisher": "Springer Nature Switzerland",
+   "resources": [],
+   "per_year": [],
+   "total": null
+  },
+  "HGfTEjkAAAAJ:7q08wCQPkLwC": {
+   "title": "Soil Moisture Evaluation by Artificial Intelligence and Computer Vision",
+   "link": "https://books.google.com/books?hl=en&lr=&id=pHlyEQAAQBAJ&oi=fnd&pg=PA274&dq=info:-l7khVoycS4J:scholar.google.com&ots=Ut6LIXzdmt&sig=dMYyAuBWTV0KBJeP46Ni3F7YXTE",
+   "authors": "G Manimaran, K Avinash, VR Mageshen, Kanna S Kamalesh, K Aswitha",
+   "publication_date": "2025/8/27",
+   "journal": null,
+   "conference": null,
+   "book": "Artificial Intelligence and Computer Vision for Ecological Informatics",
+   "volume": null,
+   "issue": null,
+   "pages": "274-293",
+   "publisher": "CRC Press",
+   "resources": [],
+   "per_year": [],
+   "total": null
+  },
+  "HGfTEjkAAAAJ:BDTQWqO089sC": {
+   "title": "Assessment of land use and land cover mapping using object-based classification techniques for the eastern districts of Tamil Nadu",
+   "link": "https://search.proquest.com/openview/cfcabeae7b1c55fd05ea7e86a7586dd8/1?pq-origsite=gscholar&cbl=7681156",
+   "authors": "R Kumaraperumal, S Pazhanivelan, D Muthumanickam, KP Ragunath, S Selvakumar, S Kamaleshkanna",
+   "publication_date": "2025",
+   "journal": "Plant Science Today",
+   "conference": null,
+   "book": null,
+   "volume": "12",
+   "issue": "2",
+   "pages": null,
+   "publisher": null,
+   "resources": [],
+   "per_year": [],
+   "total": null
+  }
+ },
+ "updated": "2026-12-01"
+}
