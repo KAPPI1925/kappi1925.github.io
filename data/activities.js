@@ -102,6 +102,11 @@ const ACTIVITIES = {
     ],
     "MOOC Programs": [
       {
+        "title": "The Power of Where Communicating with Maps",
+        "year": "2026",
+        "certificatePath": "certifications/Course and Softwares/MOOC/2026 - MOOOC - ESRI - The Power of Where Communicating with Maps.pdf"
+      },
+      {
         "title": "Make an Impact with Enterprise GIS (ESRI)",
         "year": "2026",
         "certificatePath": "certifications/Course and Softwares/MOOC/2026 - MOOC - Make an Impact with Enterprise GIS_Certificate.jpg"
@@ -242,11 +247,6 @@ const ACTIVITIES = {
     ]
   },
   "courses": [
-    {
-      "title": "The Power of Where Communicating with Maps",
-      "year": "2026",
-      "certificatePath": "certifications/Course and Softwares/2026 - MOOOC - ESRI - The Power of Where Communicating with Maps.pdf"
-    },
     {
       "title": "Global Warming and Disaster Prevention in Agriculture (TNAU – NAHEP)",
       "year": "2023",
