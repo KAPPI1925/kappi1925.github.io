@@ -330,7 +330,8 @@ const ACTIVITIES = {
       "year": "2026",
       "certificatePath": [
         "certifications/Conference/AGSC 2026 certificate - awaited.svg",
-        "certifications/Conference/AGSC 2026.pdf"
+        "certifications/Conference/AGSC 2026.pdf",
+        "certifications/Conference/11th AGSC 2026 Appriciation.jpg"
       ]
     },
     {
