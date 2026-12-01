@@ -336,7 +336,7 @@ const ACTIVITIES = {
     {
       "title": "Sustainable Agriculture and Farmers Well-being: Digitalize, Diversify, Decarbonise and Develop (TNAU – 10th AGSC) [Poster Presentation]",
       "year": "2025",
-      "certificatePath": "certifications/conferences/sustainable-agriculture.jpg"
+      "certificatePath": "certifications/Conference/10th AGSC 2025 poster presentation.jpg"
     },
     {
       "title": "9th Agricultural Graduate Student Conference (TNAU)",
