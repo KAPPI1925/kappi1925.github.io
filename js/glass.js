@@ -37,8 +37,7 @@
   const GROUPS = admin ? ['.side nav'] : ['.nav-links', '.pub-tabs', '.activities-tabs'];
   const last = {};
   function place(box, key) {
-    const hot = box.querySelector('.lg-hot');
-    const on = hot || box.querySelector('.active, .on');
+    const on = box.querySelector('.active, .on');
     let pill = box.querySelector(':scope > .lg-pill');
     if (!on || !on.offsetWidth) { if (pill) pill.style.display = 'none'; return; }
     const b = box.getBoundingClientRect(), r = on.getBoundingClientRect();
@@ -68,13 +67,12 @@
     queued = true;
     requestAnimationFrame(() => { queued = false; GROUPS.forEach(s => { const el = document.querySelector(s); if (el) place(el, s); }); });
   }
-  // the bar glides to whatever the pointer is on, and returns to the current item
+  // the blue bar stays on the current item; the hovered item only gets a clear glass highlight
   const setHot = el => {
     const old = document.querySelector('.lg-hot');
     if (old === el) return;
     if (old) old.classList.remove('lg-hot');
     if (el) el.classList.add('lg-hot');
-    pills();
   };
   if (matchMedia('(hover: hover)').matches) {
     document.addEventListener('pointerover', e => {

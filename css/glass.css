@@ -156,7 +156,11 @@ body.lg .lg-liquid .lg-pill {
 .lg-pill::after { content: ""; position: absolute; left: 12%; right: 12%; top: 2px; height: 34%; border-radius: 999px; background: linear-gradient(rgba(255,255,255,.65), rgba(255,255,255,0)); }
 body.lg .nav-links a:hover, body.lg .nav-links a.active { background: transparent; }
 body.lg .nav-links a::after, body.lg .nav-links a::before { display: none; }
-body.lg .lg-liquid .lg-hot { background: transparent !important; box-shadow: none !important; border-color: transparent !important; scale: 1 !important; color: var(--text-primary, var(--text)) !important; }
+body.lg .lg-liquid .lg-hot:not(.active):not(.on) { background: linear-gradient(160deg, rgba(255,255,255,.55), rgba(0,180,216,.16) 55%, rgba(255,255,255,.3)) !important;
+  border-color: transparent !important; box-shadow: inset 0 1px 0 rgba(255,255,255,.9), inset 0 0 0 1px rgba(0,180,216,.35), 0 4px 14px rgba(0,120,160,.16) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(1.5); backdrop-filter: blur(8px) saturate(1.5); border-radius: 999px; scale: 1 !important; color: var(--text-primary, var(--text)) !important; }
+:root[data-theme="dark"] body.lg .lg-liquid .lg-hot:not(.active):not(.on) { background: linear-gradient(160deg, rgba(255,255,255,.16), rgba(0,180,216,.14) 55%, rgba(255,255,255,.07)) !important;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.28), inset 0 0 0 1px rgba(120,220,240,.28), 0 4px 14px rgba(0,0,0,.4) !important; }
 
 /* ── hover stays readable ── */
 body.lg :is(.social-link, .footer-links a, .btn-outline, .theme-toggle):hover {
