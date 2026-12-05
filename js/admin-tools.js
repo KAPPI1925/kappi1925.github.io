@@ -214,7 +214,7 @@
         S.deletes.has(p) ? h('span', { class: 'chip' }, 'will be deleted') : h('button', { class: 'small danger', onclick: () => { if (confirm('Delete this file from GitHub when you click Update?\n\n' + p + '\n\nIt may be used by the page itself, so check first.')) { S.deletes.add(p); A.touch(); A.refresh(); } } }, 'Delete'))),
       list('Identical files', dupFiles, 'None.', a => a.join('  =  ')),
       list('Duplicate titles in the same year', dupTitles, 'None.', a => a[0].item.title + ' — ' + a.map(r => r.label).join(', ')),
-      list('Files over 1.5 MB', big, 'None.', ([p, f]) => p + ' — ' + (f.size / 1048576).toFixed(1) + ' MB'));
+      h('div', { class: 'card' }, h('h3', null, 'Files over 1.5 MB (' + big.length + ')'), h('button', { class: 'small', onclick: () => go('files') }, 'Sort and compress them')));
   }
 
   // ─── dashboard and search ──────────────────────────────
@@ -424,7 +424,7 @@
     ['Content', [['library', 'Library'], ['add', 'Add certificate'], ['bulk', 'Upload many'], ['forms', 'Quick add'], ['about', 'About me'], ['coauthors', 'Co-authors'], ['badges', 'Badges']]],
     ['All data', [['activities', 'Activities'], ['publications', 'Publications'], ['profile', 'Profile & links']]],
     ['Site', [['preview', 'Preview site'], ['site', 'Site settings'], ['run', 'Run updates'], ['export', 'Export']]],
-    ['Safety', [['health', 'Health checks'], ['history', 'History'], ['trash', 'Trash']]]
+    ['Safety', [['health', 'Health checks'], ['files', 'File sizes'], ['history', 'History'], ['trash', 'Trash']]]
   ];
   function setTheme(t) {
     document.documentElement.setAttribute('data-theme', t);
