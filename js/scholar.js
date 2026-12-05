@@ -373,7 +373,7 @@
     renderHeroChart(metrics);
     cards().forEach(c => { articleFor(c, metrics.articles); enhanceCard(c, data); });
     renderTopCited();
-    renderCoauthors(metrics);
+    // co-authors are entered by hand now (data/coauthors.js + js/coauthors.js)
     applySort();
   }
 

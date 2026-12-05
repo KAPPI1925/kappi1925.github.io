@@ -8,7 +8,8 @@
   const DOCS = {
     activities:   { path: 'data/activities.js',   name: 'ACTIVITIES',   cleanup: true },
     publications: { path: 'data/publications.js', name: 'PUBLICATIONS' },
-    profile:      { path: 'data/profile.js',      name: 'PROFILE' }
+    profile:      { path: 'data/profile.js',      name: 'PROFILE' },
+    coauthors:    { path: 'data/coauthors.js',    name: 'COAUTHORS',  empty: 'const COAUTHORS = {\n  "people": []\n};\n' }
   };
   const SECTIONS = [
     ['conferences', 'Conferences', 'Conference'], ['webCourses', 'Web course (by provider)', 'Course and Softwares'],
@@ -98,8 +99,9 @@
 
   async function loadAll() {
     const keys = Object.keys(DOCS);
-    const files = await Promise.all(keys.map(k => gh('/contents/' + DOCS[k].path + '?ref=' + CFG.branch)));
-    keys.forEach((k, i) => { S.docs[k] = parseDoc(decodeB64Utf8(files[i].content), DOCS[k].name); });
+    const files = await Promise.all(keys.map(k => gh('/contents/' + DOCS[k].path + '?ref=' + CFG.branch)
+      .catch(e => { if (e.status === 404 && DOCS[k].empty) return null; throw e; })));
+    keys.forEach((k, i) => { S.docs[k] = parseDoc(files[i] ? decodeB64Utf8(files[i].content) : DOCS[k].empty, DOCS[k].name); });
     const t = await gh('/git/trees/' + CFG.branch + '?recursive=1');
     S.tree = new Set(t.tree.filter(x => x.type === 'blob').map(x => x.path));
     S.uploads = []; S.deletes = new Set();
@@ -150,7 +152,7 @@
       h('header', null, h('h1', null, 'Site admin — ' + CFG.owner + '/' + CFG.repo),
         h('span', { id: 'pending' }),
         h('button', { class: 'small', onclick: () => { if (pendingN() && !confirm('You have unsaved changes. Lock anyway? (They stay until you close this tab.)')) return; lockNow(); } }, 'Lock')),
-      h('nav', null, ...[['add', 'Add certificate'], ['activities', 'Certificates & activities'], ['publications', 'Publications'], ['profile', 'Profile, About, Skills'], ['badges', 'Badges'], ['publish', 'Update website']]
+      h('nav', null, ...[['add', 'Add certificate'], ['activities', 'Certificates & activities'], ['publications', 'Publications'], ['profile', 'Profile, About, Skills'], ['coauthors', 'Co-authors'], ['badges', 'Badges'], ['publish', 'Update website']]
         .map(([k, l]) => h('button', { class: S.tab === k ? 'on' : '', onclick: () => { S.tab = k; say(null); render(); } }, l))),
       h('main', null, S.msg && h('div', { class: 'msg ' + (S.msg.kind || '') }, S.msg.text), S.docs.activities ? view() : h('p', null, 'Loading…')));
     updatePending();
@@ -162,6 +164,7 @@
     if (S.tab === 'publications') return treeView('publications', 'Publications', 'Research articles, reviews, books, chapters, conference papers, reviewer roles and patents.');
     if (S.tab === 'profile') return treeView('profile', 'Profile, About, Research interests, Education, Skills, Social links', 'The text under About me is "bio" (one box per paragraph).');
     if (S.tab === 'badges') return badgesView();
+    if (S.tab === 'coauthors') return coauthorsView();
     return publishView();
   }
 
@@ -415,6 +418,64 @@
       h('label', null, 'Certificate file(s)'), dz, pick, fileList,
       h('label', null, 'Save the file in this folder of the repository'), folder,
       h('div', { class: 'toolbar' }, go)));
+  }
+
+  // ─── co-authors (entered by hand) ──────────────────────
+  // centre-crop to a small square so the site stays fast
+  async function squarePhoto(file) {
+    const img = await createImageBitmap(file);
+    const side = Math.min(img.width, img.height), size = Math.min(400, side);
+    const c = document.createElement('canvas'); c.width = c.height = size;
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, size, size);
+    g.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.88));
+    return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+  }
+  const paperTitles = () => {
+    const P = S.docs.publications.obj, out = [];
+    for (const k in P) if (Array.isArray(P[k]) && k !== 'reviewerRoles') P[k].forEach(x => x.title && out.push({ title: x.title, year: x.year || '' }));
+    return out;
+  };
+  function coauthorsView() {
+    const people = S.docs.coauthors.obj.people;
+    const wrap = h('div', null, h('div', { class: 'card' }, h('h2', null, 'Co-authors'),
+      h('p', { class: 'hint' }, 'Add each person yourself. Their photo shows on the co-author cards, on the publications you tick, and in a pop-up. Clicking a photo opens the profile link; with no link, the photo is not a link. Ask people before publishing their photo.'),
+      h('div', { class: 'toolbar' }, h('button', { class: 'primary', onclick: () => { people.unshift({ name: '', affiliation: '', link: '', photo: '', papers: [] }); touch(); refresh(); } }, '+ Add co-author'))));
+    people.forEach((p, idx) => {
+      p.papers = p.papers || [];
+      const input = (key, label, ph, type) => {
+        const i = h('input', { type: type || 'text', placeholder: ph || '', oninput: () => { p[key] = i.value.trim(); touch(); } });
+        i.value = p[key] || ''; return labelled(label, i);
+      };
+      const staged = S.uploads.find(u => u.path === p.photo);
+      const preview = p.photo ? h('img', { src: staged ? staged.url : encodeURI(p.photo), alt: '', style: 'width:72px;height:72px;border-radius:50%;object-fit:cover' }) : h('div', { class: 'hint' }, 'No photo');
+      const pick = h('input', { type: 'file', accept: 'image/*', style: 'display:none' });
+      pick.onchange = async () => {
+        if (!pick.files[0]) return;
+        try {
+          if (staged) S.uploads = S.uploads.filter(u => u !== staged);
+          p.photo = await stageFile(await squarePhoto(pick.files[0]), 'images/coauthors'); touch(); refresh();
+        } catch (e) { alert('That image could not be read. Try a JPG or PNG.'); }
+      };
+      const move = d => () => { const j = idx + d; if (j < 0 || j >= people.length) return; [people[idx], people[j]] = [people[j], people[idx]]; touch(); refresh(); };
+      const ticks = paperTitles().map(t => {
+        const c = h('input', { type: 'checkbox', style: 'width:auto;margin-right:8px', onchange: () => { p.papers = c.checked ? p.papers.concat(t.title) : p.papers.filter(x => x !== t.title); touch(); } });
+        c.checked = p.papers.includes(t.title);
+        return h('label', { style: 'display:flex;align-items:flex-start;font-size:.85rem' }, c, t.title + (t.year ? ' (' + t.year + ')' : ''));
+      });
+      const det = h('details', { class: 'sect' }, h('summary', null, (p.name || '(new co-author)') + ' · ' + p.papers.length + ' paper(s)'),
+        h('div', { class: 'toolbar' }, preview, pick, h('button', { class: 'small', onclick: () => pick.click() }, p.photo ? 'Change photo' : 'Upload photo'),
+          p.photo ? h('button', { class: 'small', onclick: () => { p.photo = ''; touch(); refresh(); } }, 'Remove photo') : null),
+        h('div', { class: 'row' }, input('name', 'Name'), input('affiliation', 'Position / affiliation'), input('link', 'Profile link (optional)', 'https://…', 'url')),
+        h('label', null, 'Joint papers (tick)'), ...ticks,
+        h('div', { class: 'toolbar' }, h('button', { class: 'small', onclick: move(-1) }, '↑ Move up'), h('button', { class: 'small', onclick: move(1) }, '↓ Move down'),
+          h('button', { class: 'small danger', onclick: () => { if (!confirm('Remove "' + (p.name || 'this co-author') + '"?')) return; people.splice(idx, 1); touch(); refresh(); } }, 'Delete')));
+      if (!p.name) det.open = true;
+      p._open && (det.open = true);
+      det.addEventListener('toggle', () => { Object.defineProperty(p, '_open', { value: det.open, writable: true, configurable: true, enumerable: false }); });
+      wrap.append(det);
+    });
+    return wrap;
   }
 
   // ─── badges ────────────────────────────────────────────
