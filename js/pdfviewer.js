@@ -200,5 +200,5 @@
     };
   }
 
-  window.PdfViewer = { mount };
+  window.PdfViewer = { mount, load: loadLib };
 })();

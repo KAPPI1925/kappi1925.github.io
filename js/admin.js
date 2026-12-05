@@ -9,6 +9,7 @@
     activities:   { path: 'data/activities.js',   name: 'ACTIVITIES',   cleanup: true },
     publications: { path: 'data/publications.js', name: 'PUBLICATIONS' },
     profile:      { path: 'data/profile.js',      name: 'PROFILE' },
+    site:         { path: 'data/site.js',         name: 'SITE',       empty: 'const SITE = {\n  "heroPublications": 13,\n  "hidden": [],\n  "order": [],\n  "accent": "",\n  "photo": ""\n};\n' },
     coauthors:    { path: 'data/coauthors.js',    name: 'COAUTHORS',  empty: 'const COAUTHORS = {\n  "people": []\n};\n' }
   };
   const SECTIONS = [
@@ -26,6 +27,7 @@
 
   const S = { token: null, docs: {}, tree: new Set(), uploads: [], deletes: new Set(), tab: 'add', busy: false, msg: null, lockTimer: null };
   const $app = document.getElementById('app');
+  const API = window.Admin = {}; // extension points used by admin-library.js and admin-tools.js
 
   // ─── small DOM helper ──────────────────────────────────
   function h(tag, attrs, ...kids) {
@@ -103,7 +105,9 @@
       .catch(e => { if (e.status === 404 && DOCS[k].empty) return null; throw e; })));
     keys.forEach((k, i) => { S.docs[k] = parseDoc(files[i] ? decodeB64Utf8(files[i].content) : DOCS[k].empty, DOCS[k].name); });
     const t = await gh('/git/trees/' + CFG.branch + '?recursive=1');
-    S.tree = new Set(t.tree.filter(x => x.type === 'blob').map(x => x.path));
+    const blobs = t.tree.filter(x => x.type === 'blob');
+    S.tree = new Set(blobs.map(x => x.path));
+    S.files = new Map(blobs.map(x => [x.path, { size: x.size || 0, sha: x.sha }]));
     S.uploads = []; S.deletes = new Set();
   }
 
@@ -134,7 +138,7 @@
 
   // ─── UI plumbing ───────────────────────────────────────
   function say(text, kind) { S.msg = text ? { text, kind } : null; }
-  function touch() { updatePending(); resetLock(); }
+  function touch() { updatePending(); resetLock(); if (API.onTouch) API.onTouch(); }
   function updatePending() {
     const p = document.getElementById('pending');
     if (p) p.textContent = pendingN() ? pendingN() + ' unsaved change(s)' : 'No unsaved changes';
@@ -148,6 +152,7 @@
   function render() {
     $app.innerHTML = '';
     if (!S.token) return $app.append(lockScreen());
+    if (API.shell && S.docs.activities) { API.shell($app); updatePending(); return; }
     $app.append(
       h('header', null, h('h1', null, 'Site admin — ' + CFG.owner + '/' + CFG.repo),
         h('span', { id: 'pending' }),
@@ -194,7 +199,7 @@
           S.token = token;
         }
         say('Loading your site files…'); render();
-        if (!S.docs.activities) await loadAll();
+        if (!S.docs.activities) { await loadAll(); if (API.onLoaded) await API.onLoaded(); }
         say(null); resetLock(); render();
       } catch (e) {
         S.token = null; say(null); render();
@@ -310,7 +315,7 @@
       item && item.medal ? h('span', { class: 'chip' }, item.medal) : null,
       btn('↑', 'Move up', move(-1)), btn('↓', 'Move down', move(1)),
       btn('⧉', 'Duplicate', () => { arr.splice(idx + 1, 0, clone(item)); touch(); refresh(); }),
-      btn('🗑', 'Delete', () => { if (!confirm('Delete "' + summaryOf(item) + '"?')) return; askDeleteFiles(item); arr.splice(idx, 1); touch(); refresh(); }, 'danger'));
+      btn('🗑', 'Delete', () => { if (!confirm('Delete "' + summaryOf(item) + '"?')) return; if (API.onTrash) API.onTrash(item, path); askDeleteFiles(item); arr.splice(idx, 1); touch(); refresh(); }, 'danger'));
     const body = h('div', { class: 'body' });
     if (item && typeof item === 'object' && !Array.isArray(item)) {
       for (const kk of Object.keys(item)) body.append(field(item, kk, path, false));
@@ -344,6 +349,7 @@
   }
   const readB64 = file => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(',')[1]); r.onerror = rej; r.readAsDataURL(file); });
   async function stageFile(file, folder) {
+    if (API.processFile) file = await API.processFile(file, folder);
     const p = uniquePath(folder, safeName(file.name));
     S.uploads.push({ path: p, b64: await readB64(file), name: file.name, size: file.size, url: URL.createObjectURL(file) });
     return p;
@@ -529,6 +535,12 @@
         rows.length ? h('button', { class: 'danger', onclick: async () => { if (!confirm('Discard ALL unsaved changes?')) return; S.busy = true; await loadAll(); S.busy = false; say('Discarded.', 'ok'); render(); } }, 'Discard all changes') : null));
   }
 
+  Object.assign(API, { CFG, DOCS, SECTIONS, S, h, gh, clone, render, refresh, touch, say, loadAll, publish, stageFile, serializeDoc, parseDoc,
+    decodeB64Utf8, folderFor, safeName, labelled, pretty, summaryOf, certsIn, askDeleteFiles, pendingN, dirtyKeys, blank, field, readB64,
+    views: { add: addView, activities: () => treeView('activities', 'All activity data', 'The raw editor: every section and entry.'),
+      publications: () => treeView('publications', 'Publications', 'Research articles, reviews, books, chapters, conference papers, reviewer roles and patents.'),
+      profile: () => treeView('profile', 'Profile data (all fields)', 'The raw editor for profile data.'), coauthors: coauthorsView, badges: badgesView, publish: publishView },
+    lockNow });
   window.__admin = { S, parseDoc, serializeDoc, DOCS };
   render();
 })();

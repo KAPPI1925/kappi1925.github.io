@@ -34,7 +34,7 @@
   }
 
   // liquid pill behind the active tab / menu item
-  const GROUPS = admin ? ['#app > nav'] : ['.nav-links', '.pub-tabs', '.activities-tabs'];
+  const GROUPS = admin ? ['.side nav'] : ['.nav-links', '.pub-tabs', '.activities-tabs'];
   const last = {};
   function place(box, key) {
     const hot = box.querySelector('.lg-hot');
