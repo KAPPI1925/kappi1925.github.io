@@ -98,7 +98,11 @@
       scroll.innerHTML = '';
       pages = [];
       lastWidth = scroll.clientWidth;
-      const width = Math.max(240, scroll.clientWidth - 24) * zoom;
+      // 100% = the whole page fits on screen (limited by the window width AND height)
+      lastHeight = window.innerHeight;
+      const availW = scroll.clientWidth - 24;
+      const availH = window.innerHeight * 0.94 - 150; // title, toolbar and padding
+      const width = Math.max(240, Math.min(availW, availH / ratio)) * zoom;
       for (let i = 1; i <= doc.numPages; i++) {
         const d = document.createElement('div');
         d.className = 'pdf-page';
@@ -154,11 +158,11 @@
       setZoom(zoom + (b.dataset.pdf === 'in' ? 0.25 : -0.25));
     }
     // re-fit the pages when the window (or phone orientation) changes
-    let lastWidth = 0, resizeTimer = null;
+    let lastWidth = 0, lastHeight = 0, resizeTimer = null;
     function onResize() {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(() => {
-        if (destroyed || !doc || Math.abs(scroll.clientWidth - lastWidth) < 8) return;
+        if (destroyed || !doc || (Math.abs(scroll.clientWidth - lastWidth) < 8 && Math.abs(window.innerHeight - lastHeight) < 8)) return;
         layout();
       }, 200);
     }
