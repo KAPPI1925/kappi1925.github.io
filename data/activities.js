@@ -306,7 +306,10 @@ const ACTIVITIES = {
     {
       "title": "Empowering Early Career Researchers in Advancing Climate Resilient Agriculture (KSNUAHS – NRI, UK & ICSSR)",
       "year": "2026",
-      "certificatePath": "certifications/Workshop/Workshop - CRARC Shivamogaa 2026_page_1.jpg"
+      "certificatePath": [
+        "certifications/Workshop/Workshop - CRARC Shivamogaa 2026_page_1.jpg",
+        "certifications/Workshop/2026 Empowering Early Career Researchers Shivamogaa_50.jpg"
+      ]
     },
     {
       "title": "Meeting the Essentials of Academic Deliberation in Graduate Seminar and Thesis Examination (TNAU – DNRM)",
@@ -330,8 +333,8 @@ const ACTIVITIES = {
       "year": "2026",
       "certificatePath": [
         "certifications/Conference/AGSC 2026 certificate - awaited.svg",
-        "certifications/Conference/AGSC 2026.pdf",
-        "certifications/Conference/11th AGSC 2026 Appriciation.jpg"
+        "certifications/Conference/Conference AGSC - 11th 2026.jpg",
+        "certifications/Conference/Conference AGSC - 11th Appreciation 2026.jpg"
       ]
     },
     {
@@ -354,7 +357,7 @@ const ACTIVITIES = {
     {
       "title": "Soil Survey and Digital Mapping using Remote Sensing – Practical Hands-on Digital Mapping of Western Ghats Forest Soil Resources using QGIS (GPSIAM)",
       "year": "2025",
-      "certificatePath": "certifications/invited-talks/soil-survey-qgis.jpg"
+      "certificatePath": "certifications/Others/2025 GPS Online guest lecture.jpg"
     }
   ],
   "hackathons": [
@@ -368,6 +371,11 @@ const ACTIVITIES = {
     }
   ],
   "competitions": [
+    {
+      "title": "Carbon Farming and Carbon Trading in Agriculture - SS&AC TNAU - Machine Learning-Driven Digital Soil Mapping for Multi-Depth Soil Organic Carbon Assessment Across Forest Land-Use Gradients in the Western Ghats, India",
+      "year": "2026",
+      "certificatePath": "certifications/Symposium/2026 Carbon Farming Symposium.jpg"
+    },
     {
       "title": "Cartologic – First Prize (GeoHorizon'26, SGE & Institute of Remote Sensing, Anna University, Chennai)",
       "year": "2026",
