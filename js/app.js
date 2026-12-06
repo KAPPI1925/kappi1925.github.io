@@ -460,7 +460,7 @@
       if (target) target.classList.add('active');
     });
 
-    // Abstract toggles & certificate buttons
+    // certificate, preview and PDF buttons
     panelContainer.addEventListener('click', (e) => {
       const certBtn = e.target.closest('.pub-cert-btn');
       if (certBtn) {
@@ -468,16 +468,31 @@
         if (images && images.length > 0 && images[0]) openLightbox(images, certBtn.dataset.title);
         return;
       }
-      const toggle = e.target.closest('.pub-abstract-toggle');
-      if (!toggle) return;
-      const card = toggle.closest('.pub-card');
-      const abstract = card.querySelector('.pub-abstract');
-      abstract.classList.toggle('open');
-      toggle.innerHTML = abstract.classList.contains('open')
-        ? 'Hide Abstract <i class="fas fa-chevron-up"></i>'
-        : 'Show Abstract <i class="fas fa-chevron-down"></i>';
+      const open = e.target.closest('.pub-thumb[data-open], .pub-pdf-btn');
+      if (open) openLightbox([open.dataset.open || open.dataset.pdf], open.dataset.title);
     });
+    initPubThumbs(panelContainer);
   }
+
+  // first page of a PDF as the preview picture, only when the card scrolls into view
+  function initPubThumbs(root) {
+    const spans = root.querySelectorAll('.pub-thumb-pdf[data-src]');
+    if (!spans.length || !window.PdfViewer || !window.PdfViewer.load) return;
+    const io = new IntersectionObserver(entries => entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      io.unobserve(en.target);
+      const el = en.target;
+      window.PdfViewer.load().then(lib => lib.getDocument({ url: el.dataset.src }).promise).then(async doc => {
+        const page = await doc.getPage(1), vp0 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: 360 / vp0.width });
+        const c = document.createElement('canvas'); c.width = vp.width; c.height = vp.height;
+        await page.render({ canvasContext: c.getContext('2d'), viewport: vp, intent: 'print' }).promise;
+        el.replaceChildren(c); doc.destroy();
+      }).catch(() => { /* keep the PDF icon */ });
+    }), { rootMargin: '200px' });
+    spans.forEach(sp => io.observe(sp));
+  }
+
+  const PUB_ICON = { researchArticles: 'fa-file-alt', reviewArticles: 'fa-book-open', popularArticles: 'fa-newspaper', bookChapters: 'fa-book', books: 'fa-bookmark', conferencePapers: 'fa-users', patents: 'fa-lightbulb', reviewerRoles: 'fa-user-check' };
 
   function renderPubCards(items, key) {
     if (!items || items.length === 0) {
@@ -487,30 +502,33 @@
       const venue = item.journal || item.publisher || item.conference || '';
       const certPaths = Array.isArray(item.certificatePath) ? item.certificatePath : (item.certificatePath ? [item.certificatePath] : []);
       const encodedCertPaths = certPaths.map(p => encodeURIComponent(p));
+      const title = escapeAttr(item.title);
+      const pdf = item.pdf ? encodeURIComponent(item.pdf) : '';
+      const open = pdf || (item.coverImage ? encodeURIComponent(item.coverImage) : '');
+      const picture = item.coverImage ? `<img src="${encodeURI(item.coverImage)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'fas fa-file-alt'}))">`
+        : item.pdf ? `<span class="pub-thumb-pdf" data-src="${encodeURI(item.pdf)}"><i class="fas fa-file-pdf"></i></span>`
+        : `<span class="pub-thumb-ph"><i class="fas ${PUB_ICON[key] || 'fa-file-alt'}"></i><b>${item.year || ''}</b></span>`;
       return `
-        <div class="pub-card" data-pub-key="${key}" data-pub-index="${i}" style="animation-delay: ${i * 0.1}s">
-          <div class="pub-card-header">
-            <h3>${item.title}</h3>
-            <span class="pub-year">${item.year}</span>
+        <article class="pub-card pub2" data-pub-key="${key}" data-pub-index="${i}">
+          <button type="button" class="pub-thumb${open ? '' : ' empty'}" ${open ? `data-open="${open}" data-title="${title}" title="Click to preview"` : 'tabindex="-1" aria-hidden="true"'} aria-label="Preview of ${title}">${picture}</button>
+          <div class="pub-main">
+            <div class="pub-card-header">
+              <h3>${item.title}</h3>
+              <span class="pub-year">${item.year}</span>
+            </div>
+            <div class="pub-authors">${item.authors}</div>
+            ${venue ? `<div class="pub-venue">${venue}</div>` : ''}
+            ${item.isbn ? `<div class="pub-venue">ISBN: ${item.isbn}</div>` : ''}
+            ${item.type ? `<div class="pub-venue"><i class="fas fa-microphone"></i> ${item.type}</div>` : ''}
+            ${item.location ? `<div class="pub-venue"><i class="fas fa-map-marker-alt"></i> ${item.location}</div>` : ''}
+            <div class="pub-card-actions">
+              ${item.url && item.url !== '#' ? `<a href="${item.url}" target="_blank" rel="noopener noreferrer" class="pub-btn pub-btn-primary"><i class="fas fa-external-link-alt"></i> View Publication</a>` : ''}
+              ${item.pdf ? `<button type="button" class="pub-btn pub-pdf-btn" data-pdf="${pdf}" data-title="${title}"><i class="fas fa-file-pdf"></i> Read PDF</button>` : ''}
+              ${item.doi ? `<a href="${item.doi}" target="_blank" rel="noopener noreferrer" class="pub-btn"><i class="fas fa-link"></i> DOI</a>` : ''}
+              ${certPaths.length > 0 ? `<button type="button" class="pub-btn pub-cert-btn" data-images='${JSON.stringify(encodedCertPaths)}' data-title="${title}"><i class="fas fa-certificate"></i> Certificate</button>` : ''}
+            </div>
           </div>
-          <div class="pub-authors">${item.authors}</div>
-          ${venue ? `<div class="pub-venue">${venue}</div>` : ''}
-          ${item.isbn ? `<div class="pub-venue">ISBN: ${item.isbn}</div>` : ''}
-          ${item.type ? `<div class="pub-venue"><i class="fas fa-microphone"></i> ${item.type}</div>` : ''}
-          ${item.location ? `<div class="pub-venue"><i class="fas fa-map-marker-alt"></i> ${item.location}</div>` : ''}
-          ${item.abstract ? `
-            <button class="pub-abstract-toggle">Show Abstract <i class="fas fa-chevron-down"></i></button>
-            <div class="pub-abstract"><p>${item.abstract}</p></div>
-          ` : ''}
-          ${item.tags && item.tags.length ? `
-            <div class="pub-tags">${item.tags.map(t => `<span class="pub-tag">${t}</span>`).join('')}</div>
-          ` : ''}
-          <div class="pub-card-actions">
-            ${item.url && item.url !== '#' ? `<a href="${item.url}" target="_blank" rel="noopener noreferrer" class="pub-link"><i class="fas fa-external-link-alt"></i> View Publication</a>` : ''}
-            ${item.doi ? `<a href="${item.doi}" target="_blank" rel="noopener noreferrer" class="pub-link"><i class="fas fa-doi"></i> DOI</a>` : ''}
-            ${certPaths.length > 0 ? `<button type="button" class="pub-link pub-cert-btn" data-images='${JSON.stringify(encodedCertPaths)}' data-title="${escapeAttr(item.title)}"><i class="fas fa-certificate"></i> View Certificate</button>` : ''}
-          </div>
-        </div>
+        </article>
       `;
     }).join('');
   }
@@ -584,8 +602,9 @@
       { key: 'competitions', label: 'Competitions', icon: 'fa-medal' },
       { key: 'quizzes', label: 'Quizzes', icon: 'fa-question-circle' },
       { key: 'others', label: 'Others', icon: 'fa-star' },
+      { key: 'bloodDonation', label: 'Blood Donation', icon: 'fa-heart-pulse' },
       { key: 'memberships', label: 'Memberships', icon: 'fa-id-badge' }
-    ];
+    ].filter(c => c.key !== 'bloodDonation' || (ACTIVITIES.bloodDonation || []).length);
 
     tabsContainer.innerHTML = categories.map((cat, i) => `
       <button class="activities-tab ${i === 0 ? 'active' : ''}" data-act-tab="${cat.key}">
@@ -656,7 +675,7 @@
         const encodedPaths = paths.map(p => encodeURIComponent(p));
         return `
                   <div class="cert-sub-item">
-                    <span class="cert-sub-item-title">${item.title}</span>
+                    <span class="cert-sub-item-title">${item.title}${SECTION_FIELDS.chips('webCourses', item)}</span>
                     <span class="cert-sub-item-year">${item.year}</span>
                     ${paths.length > 0 ? `<button class="cert-sub-view-btn" data-images='${JSON.stringify(encodedPaths)}' data-title="${escapeAttr(item.title)}"><i class="fas fa-certificate"></i> View</button>` : ''}
                   </div>
@@ -668,19 +687,28 @@
       `).join('')}</ul>`;
     }
 
-    // Memberships: simple list
+    // Memberships: duration, organisation and number instead of a medal
     if (key === 'memberships') {
       if (!data.length) return '<div class="empty-state"><i class="fas fa-id-badge"></i><p>Membership details will be added soon.</p></div>';
-      return `<ul class="cert-list">${data.map(item => `
+      return `<ul class="cert-list">${data.map(item => {
+        const paths = Array.isArray(item.certificatePath) ? item.certificatePath : (item.certificatePath ? [item.certificatePath] : []);
+        const encodedPaths = paths.map(p => encodeURIComponent(p));
+        return `
         <li class="cert-item">
           <div class="cert-item-header" style="cursor:default">
             <div class="cert-item-info">
               <div class="cert-item-title"><i class="fas fa-id-badge"></i> ${item.title}</div>
-              <div class="cert-item-year">${item.year}</div>
+              ${SECTION_FIELDS.chips('memberships', item)}
+              <div class="cert-item-year">${item.year ? 'Member since ' + item.year : ''}</div>
             </div>
+            ${paths.length > 0 ? `
+              <button class="cert-view-btn" data-images='${JSON.stringify(encodedPaths)}' data-title="${escapeAttr(item.title)}">
+                <i class="fas fa-certificate"></i> View Certificate
+              </button>
+            ` : ''}
           </div>
-        </li>
-      `).join('')}</ul>`;
+        </li>`;
+      }).join('')}</ul>`;
     }
 
     // Array items
@@ -697,6 +725,7 @@
           <div class="cert-item-header">
             <div class="cert-item-info">
               <div class="cert-item-title">${medal ? `<i class="fas fa-medal medal-icon medal-${medal}" title="${medalLabel}"></i> ` : ''}${item.title}</div>
+              ${SECTION_FIELDS.chips(key, item)}
               <div class="cert-item-year">${item.year}</div>
             </div>
             ${paths.length > 0 ? `
@@ -729,6 +758,7 @@
           <div class="award-icon"><i class="fas fa-trophy"></i></div>
           <h3>${award.title}</h3>
           <div class="award-year">${award.year}</div>
+          ${SECTION_FIELDS.chips('awards', award)}
           ${paths.length > 0 ? `
             <button class="award-view-btn" data-images='${JSON.stringify(encodedPaths)}' data-title="${escapeAttr(award.title)}">
               <i class="fas fa-certificate"></i> View Certificate

@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const A = window.Admin, S = A.S, h = A.h;
-  const F = { sort: 'size', dir: -1, min: 1.5, type: '', q: '' };
+  const F = { sort: 'size', dir: -1, min: 1.5, type: '', q: '', selected: new Set() };
   const mb = n => n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB';
   const kind = p => /\.jpe?g$/i.test(p) ? 'jpg' : /\.png$/i.test(p) ? 'png' : /\.pdf$/i.test(p) ? 'pdf' : 'other';
   const folder = p => p.slice(0, p.lastIndexOf('/'));
@@ -90,22 +90,27 @@
 
   // ─── replace one file on GitHub (one commit, nothing else is published) ─
   const toB64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result.split(',')[1]); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
-  async function replaceFile(path, blob, oldSha) {
-    const made = await A.gh('/git/blobs', { method: 'POST', body: { content: await toB64(blob), encoding: 'base64' } });
+  // one commit for any number of files: items = [{ path, blob, oldSha }]
+  async function replaceFiles(items, message) {
+    const made = [];
+    for (const it of items) made.push((await A.gh('/git/blobs', { method: 'POST', body: { content: await toB64(it.blob), encoding: 'base64' } })).sha);
     for (let attempt = 0; ; attempt++) {
       const ref = await A.gh('/git/ref/heads/' + A.CFG.branch);
       const head = await A.gh('/git/commits/' + ref.object.sha);
       const now = await A.gh('/git/trees/' + head.tree.sha + '?recursive=1');
-      const entry = now.tree.find(x => x.path === path);
-      if (!entry || entry.sha !== oldSha) throw new Error('This file changed on GitHub since you logged in. Lock, log in again and retry.');
-      const tree = await A.gh('/git/trees', { method: 'POST', body: { base_tree: head.tree.sha, tree: [{ path, mode: '100644', type: 'blob', sha: made.sha }] } });
-      const commit = await A.gh('/git/commits', { method: 'POST', body: { message: 'Compress ' + name(path), tree: tree.sha, parents: [ref.object.sha] } });
+      for (const it of items) {
+        const entry = now.tree.find(x => x.path === it.path);
+        if (!entry || entry.sha !== it.oldSha) throw new Error(name(it.path) + ' changed on GitHub since you logged in. Lock, log in again and retry. Nothing was replaced.');
+      }
+      const tree = await A.gh('/git/trees', { method: 'POST', body: { base_tree: head.tree.sha, tree: items.map((it, i) => ({ path: it.path, mode: '100644', type: 'blob', sha: made[i] })) } });
+      const commit = await A.gh('/git/commits', { method: 'POST', body: { message, tree: tree.sha, parents: [ref.object.sha] } });
       try {
         await A.gh('/git/refs/heads/' + A.CFG.branch, { method: 'PATCH', body: { sha: commit.sha } });
-        return made.sha;
+        return made;
       } catch (e) { if (e.status !== 422 || attempt >= 2) throw e; }
     }
   }
+  const replaceFile = async (path, blob, oldSha) => (await replaceFiles([{ path, blob, oldSha }], 'Compress ' + name(path)))[0];
 
   // ─── compress window ───────────────────────────────────
   function compressWindow(path) {
@@ -158,6 +163,67 @@
     A.gh('/git/blobs/' + info.sha).then(b => { bytes = toBytes(b.content); return make(); }).catch(e => { status.textContent = 'Could not download: ' + e.message; });
   }
 
+  // ─── compress many at once ─────────────────────────────
+  function bulkWindow(paths) {
+    const level = h('select', null, ...Object.entries(LEVELS).map(([k, v]) => h('option', { value: k, selected: k === 'medium' }, v[0])));
+    const status = h('p', { class: 'hint' }), table = h('div', { class: 'tablewrap' }), ok = h('button', { class: 'primary', disabled: true }, 'Replace the ticked files on GitHub');
+    const urls = [];
+    let rows = [], run = 0, closed = false;
+    const url = blob => { const u = URL.createObjectURL(blob); urls.push(u); return u; };
+    const summary = () => {
+      const on = rows.filter(r => r.use && r.blob);
+      ok.disabled = !on.length;
+      ok.textContent = on.length ? 'Replace ' + on.length + ' file(s): ' + mb(on.reduce((n, r) => n + r.before, 0)) + ' → ' + mb(on.reduce((n, r) => n + r.blob.size, 0)) : 'Nothing ticked';
+    };
+    const draw = () => {
+      table.replaceChildren(h('table', { class: 'bulktable' }, h('thead', null, h('tr', null, ...['', 'File', 'Before', 'After', 'Saved', 'Check'].map(t => h('th', null, t)))),
+        h('tbody', null, ...rows.map(r => {
+          const c = h('input', { type: 'checkbox', 'aria-label': 'Replace ' + name(r.path), disabled: !r.blob });
+          c.checked = r.use && !!r.blob; c.addEventListener('change', () => { r.use = c.checked; summary(); });
+          const note = r.error ? 'Failed: ' + r.error : !r.blob ? 'Working…' : r.small ? 'Under 5% smaller: left as it is' : r.note;
+          return h('tr', null, h('td', null, c), h('td', { class: 'ttl' }, name(r.path), h('div', { class: 'hint' }, note)), h('td', null, mb(r.before)),
+            h('td', null, r.blob ? mb(r.blob.size) : '…'), h('td', null, r.blob ? Math.round((1 - r.blob.size / r.before) * 100) + '%' : ''),
+            h('td', null, r.blob ? h('span', { class: 'toolbar' }, h('a', { href: r.beforeUrl, target: '_blank', rel: 'noopener' }, 'Before'), h('a', { href: r.afterUrl, target: '_blank', rel: 'noopener' }, 'After')) : ''));
+        }))));
+      summary();
+    };
+    async function go() {
+      const mine = ++run;
+      rows = paths.map(p => ({ path: p, before: S.files.get(p).size, use: false }));
+      draw();
+      for (const r of rows) {
+        if (closed || mine !== run) return;
+        status.textContent = 'Compressing ' + (rows.indexOf(r) + 1) + ' of ' + rows.length + ': ' + name(r.path) + '…';
+        try {
+          const bytes = toBytes((await A.gh('/git/blobs/' + S.files.get(r.path).sha)).content);
+          const res = await compressBytes(r.path, bytes, level.value), type = { jpg: 'image/jpeg', png: 'image/png', pdf: 'application/pdf' }[kind(r.path)];
+          r.before = bytes.length; r.blob = res.blob; r.note = res.note; r.small = 1 - res.blob.size / bytes.length < 0.05;
+          r.beforeUrl = url(new Blob([bytes], { type })); r.afterUrl = url(res.blob);
+          r.use = !r.small && kind(r.path) !== 'pdf';
+          if (kind(r.path) === 'pdf') r.note += ' (not ticked by default)';
+        } catch (e) { r.error = e.message; }
+        draw();
+      }
+      status.textContent = 'Done. Open "Before" and "After" to check small text, then tick the files you want replaced. PDFs are not ticked by default because their text becomes pictures.';
+    }
+    level.addEventListener('change', go);
+    const m = A.modal('Compress ' + paths.length + ' files', h('div', null, A.labelled('Strength', level), status, table, h('div', { class: 'toolbar' }, ok)), true);
+    m.onClose(() => { closed = true; urls.forEach(u => URL.revokeObjectURL(u)); });
+    ok.addEventListener('click', async () => {
+      const on = rows.filter(r => r.use && r.blob);
+      if (!on.length || !confirm('Replace ' + on.length + ' file(s) on GitHub in one commit?\n\nThe website will use the smaller files. The old ones stay only in the repository history.')) return;
+      ok.disabled = true; level.disabled = true; status.textContent = 'Uploading ' + on.length + ' file(s)…';
+      try {
+        const shas = await replaceFiles(on.map(r => ({ path: r.path, blob: r.blob, oldSha: S.files.get(r.path).sha })), 'Compress ' + on.length + ' files');
+        on.forEach((r, i) => S.files.set(r.path, { size: r.blob.size, sha: shas[i] }));
+        const saved = on.reduce((n, r) => n + r.before - r.blob.size, 0);
+        F.selected.clear(); m.close();
+        A.say('Replaced ' + on.length + ' files, saving ' + mb(saved) + '. The live site updates in about a minute.', 'ok'); A.render();
+      } catch (e) { status.textContent = 'Not replaced: ' + e.message; ok.disabled = false; level.disabled = false; }
+    });
+    go();
+  }
+
   // ─── list ──────────────────────────────────────────────
   A.views.files = () => {
     const used = usage();
@@ -175,10 +241,18 @@
       const list = all.filter(r => r.size > F.min * 1048576 && (!F.type || r.type === F.type) && (r.path + ' ' + r.used).toLowerCase().includes(q))
         .sort((a, b) => F.dir * (F.sort === 'size' ? a.size - b.size : String(a[F.sort]).localeCompare(String(b[F.sort]))));
       const head = (key, label) => h('th', null, h('button', { class: 'linklike', onclick: () => { if (F.sort === key) F.dir = -F.dir; else { F.sort = key; F.dir = key === 'size' ? -1 : 1; } draw(); } }, label + (F.sort === key ? (F.dir > 0 ? ' ▲' : ' ▼') : ' ↕')));
-      body.replaceChildren(h('p', { class: 'hint' }, list.length + ' file(s), ' + mb(list.reduce((n, r) => n + r.size, 0)) + ' in total. Click a column name to sort.'),
+      F.selected = new Set([...F.selected].filter(p => list.some(r => r.path === p)));
+      const picks = list.filter(r => r.type !== 'other');
+      const allBox = h('input', { type: 'checkbox', 'aria-label': 'Select all shown' });
+      allBox.checked = picks.length > 0 && picks.every(r => F.selected.has(r.path));
+      allBox.addEventListener('change', () => { picks.forEach(r => allBox.checked ? F.selected.add(r.path) : F.selected.delete(r.path)); draw(); });
+      const bulk = h('div', { class: 'bulk' }, F.selected.size ? h('strong', null, F.selected.size + ' selected (' + mb([...F.selected].reduce((n, p) => n + S.files.get(p).size, 0)) + ')') : h('span', { class: 'hint' }, 'Tick files to compress many at once.'),
+        F.selected.size ? h('button', { class: 'primary small', onclick: () => bulkWindow([...F.selected]) }, 'Compress selected…') : null,
+        F.selected.size ? h('button', { class: 'small', onclick: () => { F.selected.clear(); draw(); } }, 'Clear') : null);
+      body.replaceChildren(bulk, h('p', { class: 'hint' }, list.length + ' file(s), ' + mb(list.reduce((n, r) => n + r.size, 0)) + ' in total. Click a column name to sort.'),
         h('div', { class: 'tablewrap' }, h('table', { class: 'filetable' },
-          h('thead', null, h('tr', null, head('name', 'File'), head('folder', 'Folder'), head('type', 'Type'), head('size', 'Size'), head('used', 'Used by'), h('th', null, ''))),
-          h('tbody', null, ...list.map(r => h('tr', null, h('td', { class: 'ttl' }, h('a', { href: encodeURI(r.path).replace(/#/g, '%23'), target: '_blank', rel: 'noopener' }, r.name)),
+          h('thead', null, h('tr', null, h('th', null, allBox), head('name', 'File'), head('folder', 'Folder'), head('type', 'Type'), head('size', 'Size'), head('used', 'Used by'), h('th', null, ''))),
+          h('tbody', null, ...list.map(r => h('tr', null, h('td', null, r.type === 'other' ? '' : (() => { const c = h('input', { type: 'checkbox', 'aria-label': 'Select ' + r.name }); c.checked = F.selected.has(r.path); c.addEventListener('change', () => { c.checked ? F.selected.add(r.path) : F.selected.delete(r.path); draw(); }); return c; })()), h('td', { class: 'ttl' }, h('a', { href: encodeURI(r.path).replace(/#/g, '%23'), target: '_blank', rel: 'noopener' }, r.name)),
             h('td', null, r.folder), h('td', null, r.type), h('td', null, mb(r.size)), h('td', { title: r.used }, r.used ? (r.used.length > 70 ? r.used.slice(0, 70) + '…' : r.used) : '—'),
             h('td', null, r.type === 'other' ? '' : h('button', { class: 'small', onclick: () => compressWindow(r.path) }, 'Compress'))))))));
     }

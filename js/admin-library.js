@@ -111,7 +111,8 @@
   // how the entry will look on the website
   function sitePreview(item) {
     return h('div', { class: 'site-preview' }, h('span', { class: 'sp-title' }, item.medal ? h('b', { class: 'medal ' + item.medal }, '● ') : null, item.title || '(title)'),
-      h('span', { class: 'sp-year' }, item.year || ''), filesOf(item).length ? h('span', { class: 'sp-view' }, item.medal ? item.medal[0].toUpperCase() + item.medal.slice(1) : 'View') : null);
+      h('span', { class: 'sp-year' }, item.year || ''), Object.keys(item).filter(k => SECTION_FIELDS.keys().includes(k) && item[k]).map(k => h('span', { class: 'chip' }, item[k])),
+      filesOf(item).length ? h('span', { class: 'sp-view' }, item.medal ? item.medal[0].toUpperCase() + item.medal.slice(1) : 'View') : null);
   }
   A.sitePreview = sitePreview;
 
@@ -124,7 +125,13 @@
     const upd = () => { prev.replaceChildren(sitePreview(it)); A.touch(); };
     const input = (k, el) => { el.value = it[k] || ''; el.addEventListener('input', () => { if (el.value) it[k] = el.value; else delete it[k]; if (k === 'title') it.title = el.value; upd(); }); return el; };
     const move = h('select', null, ...targets().map(t => h('option', { value: t.value, selected: t.value === r.section + (r.provider ? '|' + r.provider : '') }, t.label)));
-    move.addEventListener('change', () => { remove(r); r.arr = targetArray(move.value); r.arr.unshift(it); [r.section, r.provider = ''] = move.value.split('|'); A.touch(); });
+    move.addEventListener('change', () => { remove(r); r.arr = targetArray(move.value); r.arr.unshift(it); [r.section, r.provider = ''] = move.value.split('|'); drawExtra(); A.touch(); });
+    const extraBox = h('div', { class: 'row' }), medalWrap = h('div');
+    const drawExtra = () => {
+      const sp = SECTION_FIELDS.spec(r.section);
+      extraBox.replaceChildren(...A.extraInputs(r.section, it, upd));
+      medalWrap.replaceChildren(sp.medal || it.medal ? A.labelled('Medal', input('medal', h('select', null, ...['', 'gold', 'silver', 'bronze'].map(o => h('option', { value: o }, o || '(none)'))))) : '');
+    };
     const filesBox = h('div');
     const drawFiles = () => {
       filesBox.replaceChildren(...filesOf(it).map((p, i) => h('div', { class: 'strrow' }, h('code', { class: 'path' }, p),
@@ -134,13 +141,11 @@
     const setFiles = a => { if (!a.length) delete it.certificatePath; else it.certificatePath = a.length === 1 ? a[0] : a; drawFiles(); upd(); };
     const pick = h('input', { type: 'file', multiple: true, accept: 'image/*,application/pdf', style: 'display:none' });
     pick.addEventListener('change', async () => { const a = filesOf(it); for (const f of pick.files) a.push(await A.stageFile(f, A.folderFor(['activities', r.section, r.provider]))); setFiles(a); });
-    drawFiles();
+    drawFiles(); drawExtra();
     const m = modal('Edit entry', h('div', null,
       h('label', null, 'On your website it will look like this'), prev,
       A.labelled('Title', input('title', h('textarea'))),
-      h('div', { class: 'row' }, A.labelled('Year', input('year', h('input', { type: 'text' }))),
-        A.labelled('Medal', input('medal', h('select', null, ...['', 'gold', 'silver', 'bronze'].map(o => h('option', { value: o }, o || '(none)'))))),
-        A.labelled('Section', move)),
+      h('div', { class: 'row' }, A.labelled('Year', input('year', h('input', { type: 'text' }))), medalWrap, A.labelled('Section', move)), extraBox,
       A.labelled('Link (optional)', input('url', h('input', { type: 'url' }))),
       h('label', null, 'Files'), filesBox, pick,
       h('div', { class: 'toolbar' }, h('button', { class: 'small', onclick: () => pick.click() }, '+ Add file'),

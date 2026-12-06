@@ -156,28 +156,20 @@
       badge.title = 'See who cites this paper on Google Scholar';
       badge.innerHTML = `<i class="fas fa-quote-right"></i> Cited by ${art.cited_by}`;
       head.querySelector('.pub-year').insertAdjacentElement('beforebegin', badge);
-      if (det && det.per_year && det.per_year.length) {
-        const max = Math.max(...det.per_year.map(d => d.citations), 1);
-        const spark = document.createElement('div');
-        spark.className = 'pub-spark';
-        spark.innerHTML = `<span class="pub-spark-label">Citations per year</span>` + det.per_year.map(d =>
-          `<span class="pub-spark-col" title="${d.year}: ${d.citations}"><span class="pub-spark-bar" style="height:${Math.max(8, Math.round(d.citations / max * 100))}%"></span><span class="pub-spark-year">${String(d.year).slice(2)}</span></span>`
-        ).join('');
-        actions.insertAdjacentElement('beforebegin', spark);
-      }
     }
 
     // 14. free full text
     const pdfs = [...((cit && cit.pdf) || []), ...((det && det.resources) || [])];
     const pdf = pdfs.find(p => /pdf/i.test(p.file_format || '')) || pdfs[0];
-    if (pdf && pdf.link) {
+    // a PDF stored on this site opens in the page ("Read PDF"); a publisher's file can only open in a new tab
+    if (pdf && pdf.link && !item.pdf) {
       actions.insertAdjacentHTML('beforeend',
-        `<a href="${esc(pdf.link)}" target="_blank" rel="noopener noreferrer" class="pub-link" title="Free full text found by Google Scholar${pdf.title ? ' (' + esc(pdf.title) + ')' : ''}"><i class="fas fa-file-pdf"></i> Free ${esc(pdf.file_format || 'PDF')}</a>`);
+        `<a href="${esc(pdf.link)}" target="_blank" rel="noopener noreferrer" class="pub-btn" title="Free full text found by Google Scholar${pdf.title ? ' (' + esc(pdf.title) + ')' : ''}. Opens in a new tab."><i class="fas fa-file-pdf"></i> Free PDF</a>`);
     }
 
     // 18. Cite (every publication card; all formats built from data/publications.js)
     actions.insertAdjacentHTML('beforeend',
-      `<button type="button" class="pub-link pub-cite-btn"><i class="fas fa-quote-left"></i> Cite</button>`);
+      `<button type="button" class="pub-btn pub-cite-btn"><i class="fas fa-quote-left"></i> Cite</button>`);
     actions.querySelector('.pub-cite-btn').addEventListener('click', () => openCite(item));
   }
 

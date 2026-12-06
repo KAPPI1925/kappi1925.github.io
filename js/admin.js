@@ -19,7 +19,7 @@
     ['invitedTalks', 'Invited talks', 'Others'], ['hackathons', 'Hackathons', 'Hackathon'],
     ['competitions', 'Competitions / symposia', 'Symposium'], ['quizzes', 'Quizzes', 'Others'],
     ['others', 'Others (social, cultural, early)', 'Others'], ['awards', 'Awards & recognition', 'Awards'],
-    ['memberships', 'Memberships', 'Membership']
+    ['bloodDonation', 'Blood donation', 'Blood Donation'], ['memberships', 'Memberships', 'Membership']
   ];
   const LONG = new Set(['bio', 'abstract', 'details', 'description']);
   const VAULT = 'siteAdminVault.v1';
@@ -87,7 +87,7 @@
     if (Array.isArray(n)) n.forEach(prune);
     else if (n && typeof n === 'object') {
       for (const k of Object.keys(n)) {
-        if (['certificatePath', 'url', 'medal'].includes(k) && (n[k] === '' || (Array.isArray(n[k]) && !n[k].length))) delete n[k];
+        if (['certificatePath', 'url', 'medal', 'coverImage', 'pdf'].concat(SECTION_FIELDS.keys()).includes(k) && (n[k] === '' || (Array.isArray(n[k]) && !n[k].length))) delete n[k];
         else prune(n[k]);
       }
     }
@@ -261,14 +261,18 @@
   function field(parent, k, path, top) {
     const v = parent[k];
     if (k === 'certificatePath') return certWidget(parent, k, path);
+    if (path[0] === 'publications' && (k === 'coverImage' || k === 'pdf')) return mediaWidget(parent, k);
     if (k === 'medal') {
       const s = h('select', { onchange: () => { parent[k] = s.value; touch(); } }, ...['', 'gold', 'silver', 'bronze'].map(o => h('option', { value: o, selected: v === o }, o || '(none)')));
       return labelled('Medal', s);
     }
     if (typeof v === 'string') {
       const long = LONG.has(k) || v.length > 90 || v.includes('\n');
-      const i = h(long ? 'textarea' : 'input', { type: 'text', oninput: () => { parent[k] = i.value; touch(); } });
+      const f = path[0] === 'activities' ? SECTION_FIELDS.spec(path[1]).fields.find(x => x.key === k) : null;
+      const dl = f && f.options ? 'dl-' + k : null;
+      const i = h(long ? 'textarea' : 'input', Object.assign({ type: 'text', oninput: () => { parent[k] = i.value; touch(); } }, dl ? { list: dl } : {}));
       i.value = v;
+      if (dl) return labelled(f.label, h('div', null, i, h('datalist', { id: dl }, ...f.options.map(o => h('option', { value: o })))));
       return top ? i : labelled(pretty(k), i);
     }
     if (typeof v === 'number') {
@@ -319,10 +323,14 @@
     const body = h('div', { class: 'body' });
     if (item && typeof item === 'object' && !Array.isArray(item)) {
       for (const kk of Object.keys(item)) body.append(field(item, kk, path, false));
-      const opt = ['certificatePath', 'url', 'medal'].filter(x => !(x in item));
-      if (opt.length && 'title' in item && path[0] === 'activities') {
+      if (path[0] === 'publications' && 'title' in item && !('pdf' in item)) body.append(mediaWidget(item, 'pdf'));
+      const sp = path[0] === 'activities' ? SECTION_FIELDS.spec(path[1]) : null;
+      const opt = ['certificatePath', 'url'].concat(!sp || sp.medal || item.medal ? ['medal'] : [], sp ? sp.fields.map(f => f.key) : []).filter(x => !(x in item));
+      if (path[0] === 'publications' && !('coverImage' in item)) opt.push('coverImage');
+      if (opt.length && 'title' in item && (path[0] === 'activities' || path[0] === 'publications')) {
         const sel = h('select', { style: 'width:auto' }, h('option', { value: '' }, '+ add field…'), ...opt.map(o => h('option', { value: o }, pretty(o))));
         sel.addEventListener('change', () => { if (sel.value) { item[sel.value] = sel.value === 'certificatePath' ? [] : ''; touch(); refresh(); } });
+        sel.querySelectorAll('option').forEach(o => { if (o.value === 'coverImage') o.textContent = 'Preview picture'; if (o.value === 'pdf') o.textContent = 'Full text (PDF shown on the site)'; const f = sp && sp.fields.find(x => x.key === o.value); if (f) o.textContent = f.label; });
         body.append(h('div', { class: 'toolbar' }, sel));
       }
     }
@@ -354,6 +362,36 @@
     S.uploads.push({ path: p, b64: await readB64(file), name: file.name, size: file.size, url: URL.createObjectURL(file) });
     return p;
   }
+  // first page of a PDF as a JPEG, for the preview picture beside a publication
+  async function pdfCover(file) {
+    const lib = await window.PdfViewer.load();
+    const doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+    const page = await doc.getPage(1), v0 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: 720 / v0.width });
+    const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    await page.render({ canvasContext: g, viewport: vp, intent: 'print' }).promise;
+    doc.destroy();
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82));
+    return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+  }
+  // preview picture / PDF of a publication: type a path, or upload (a PDF also makes the picture when none is set)
+  function mediaWidget(parent, k) {
+    const isPdf = k === 'pdf';
+    const inp = h('input', { type: 'text', placeholder: isPdf ? 'papers/My paper.pdf' : 'images/covers/My paper.jpg', oninput: () => { if (inp.value) parent[k] = inp.value; else delete parent[k]; touch(); } });
+    inp.value = parent[k] || '';
+    const pick = h('input', { type: 'file', accept: isPdf ? 'application/pdf' : 'image/*', style: 'display:none' });
+    pick.addEventListener('change', async () => {
+      const f = pick.files[0]; if (!f) return;
+      try {
+        parent[k] = await stageFile(f, isPdf ? 'papers' : 'images/covers');
+        if (isPdf && !parent.coverImage) parent.coverImage = await stageFile(await pdfCover(f), 'images/covers');
+        touch(); say(isPdf ? 'PDF staged' + (parent.coverImage ? ', with a preview picture made from its first page.' : '.') : 'Picture staged.', 'ok'); render();
+      } catch (e) { say(e.message, 'err'); render(); }
+    });
+    return labelled(isPdf ? 'Full text (PDF shown on the site)' : 'Preview picture', h('div', null, inp,
+      h('div', { class: 'toolbar' }, h('button', { class: 'small', onclick: () => pick.click() }, isPdf ? 'Upload PDF' : 'Upload picture'), pick,
+        h('button', { class: 'small', onclick: () => { delete parent[k]; touch(); refresh(); } }, 'Remove'))));
+  }
   function certWidget(parent, k, path) {
     const box = h('div');
     box.append(h('label', null, 'Certificate file(s) — images or PDF'));
@@ -374,6 +412,19 @@
     return box;
   }
 
+  // inputs for the extra details of one section (role, place, duration...), writing into vals
+  let dlSeq = 0;
+  function extraInputs(secKey, vals, onChange) {
+    return SECTION_FIELDS.spec(secKey).fields.map(f => {
+      const id = 'dlx' + (++dlSeq), attrs = { type: 'text', placeholder: f.placeholder || '' };
+      if (f.options) attrs.list = id;
+      const i = h('input', attrs);
+      i.value = vals[f.key] || '';
+      i.addEventListener('input', () => { if (i.value.trim()) vals[f.key] = i.value.trim(); else delete vals[f.key]; if (onChange) onChange(); });
+      return h('div', null, h('label', null, f.label), i, f.options ? h('datalist', { id }, ...f.options.map(o => h('option', { value: o }))) : null);
+    });
+  }
+
   // ─── add certificate wizard ────────────────────────────
   function addView() {
     const A = S.docs.activities.obj;
@@ -383,6 +434,9 @@
     const title = h('textarea', { placeholder: 'Full title, with the organiser in brackets' });
     const year = h('input', { type: 'text', value: String(new Date().getFullYear()) });
     const medal = h('select', null, ...[['', '(none)'], ['gold', 'Gold – first'], ['silver', 'Silver – second'], ['bronze', 'Bronze – third']].map(([v, l]) => h('option', { value: v }, l)));
+    const yearLabel = h('label', null, 'Year'), medalWrap = h('div', null, h('label', null, 'Medal (for prizes)'), medal);
+    const extra = h('div', { class: 'row' });
+    let vals = {};
     const link = h('input', { type: 'url', placeholder: 'https://… (optional, makes the title a link)' });
     const folder = h('input', { type: 'text' });
     const files = [], fileList = h('div', { class: 'hint' });
@@ -391,6 +445,10 @@
     function folderGuess() {
       folder.value = folderFor(['activities', sec.value, prov.value.trim()]);
       provWrap.style.display = sec.value === 'webCourses' ? '' : 'none';
+      const sp = SECTION_FIELDS.spec(sec.value);
+      medalWrap.style.display = sp.medal ? '' : 'none'; if (!sp.medal) medal.value = '';
+      yearLabel.textContent = sp.yearLabel || 'Year';
+      vals = {}; extra.replaceChildren(...extraInputs(sec.value, vals));
     }
     sec.onchange = folderGuess; prov.oninput = folderGuess; folderGuess();
     const addFiles = fl => { for (const f of fl) files.push(f); fileList.textContent = files.map(f => f.name + ' (' + Math.round(f.size / 1024) + ' KB)').join(', '); };
@@ -407,6 +465,7 @@
       for (const f of files) paths.push(await stageFile(f, folder.value.replace(/\/+$/, '')));
       const entry = { title: t, year: year.value.trim() };
       if (medal.value) entry.medal = medal.value;
+      Object.assign(entry, vals);
       if (link.value.trim()) entry.url = link.value.trim();
       if (paths.length) entry.certificatePath = paths.length === 1 ? paths[0] : paths;
       let target;
@@ -419,7 +478,7 @@
       h('p', { class: 'hint' }, 'Fill this in and press the button. Nothing goes live until you click "Update website", so you can stage several entries first.'),
       h('div', { class: 'row' }, h('div', null, h('label', null, 'Section'), sec), provWrap),
       h('label', null, 'Title'), title,
-      h('div', { class: 'row' }, h('div', null, h('label', null, 'Year'), year), h('div', null, h('label', null, 'Medal (for prizes)'), medal)),
+      h('div', { class: 'row' }, h('div', null, yearLabel, year), medalWrap), extra,
       h('label', null, 'Link (optional)'), link,
       h('label', null, 'Certificate file(s)'), dz, pick, fileList,
       h('label', null, 'Save the file in this folder of the repository'), folder,
@@ -536,7 +595,7 @@
   }
 
   Object.assign(API, { CFG, DOCS, SECTIONS, S, h, gh, clone, render, refresh, touch, say, loadAll, publish, stageFile, serializeDoc, parseDoc,
-    decodeB64Utf8, folderFor, safeName, labelled, pretty, summaryOf, certsIn, askDeleteFiles, pendingN, dirtyKeys, blank, field, readB64,
+    decodeB64Utf8, extraInputs, folderFor, safeName, labelled, pretty, summaryOf, certsIn, askDeleteFiles, pendingN, dirtyKeys, blank, field, readB64,
     views: { add: addView, activities: () => treeView('activities', 'All activity data', 'The raw editor: every section and entry.'),
       publications: () => treeView('publications', 'Publications', 'Research articles, reviews, books, chapters, conference papers, reviewer roles and patents.'),
       profile: () => treeView('profile', 'Profile data (all fields)', 'The raw editor for profile data.'), coauthors: coauthorsView, badges: badgesView, publish: publishView },

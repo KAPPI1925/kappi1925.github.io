@@ -2263,3 +2263,44 @@ a.ca-photo:hover { scale: 1.1; box-shadow: 0 0 16px var(--accent-glow); color: #
 .ca-aff { color: var(--text-secondary); font-size: .9rem; margin-bottom: 8px; }
 .ca-link { font-weight: 600; font-size: .88rem; }
 .ca-close { position: absolute; top: 12px; right: 12px; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-primary); cursor: pointer; }
+
+/* extra details per certificate (role, place, duration, position...) */
+.cert-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
+.cert-sub-item-title .cert-meta { margin-top: 4px; }
+.cert-chip { display: inline-flex; align-items: center; gap: 5px; font-size: .74rem; line-height: 1; padding: 4px 9px; border-radius: 999px;
+  border: 1px solid rgba(0, 180, 216, .35); background: rgba(0, 180, 216, .1); color: var(--text-secondary, inherit); }
+.cert-chip i { color: var(--accent, #00b4d8); font-size: .7rem; }
+
+/* ─── Publications v2: preview on the left, clean text, button row ─── */
+.pub-panel.active { animation: none; }
+.pub-card.pub2 { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 22px; padding: 22px; align-items: start; margin-bottom: 18px; }
+.pub2 .pub-main { min-width: 0; }
+.pub2 .pub-card-header { align-items: flex-start; }
+.pub-thumb { position: relative; width: 132px; aspect-ratio: 3 / 4; padding: 0; overflow: hidden; border-radius: 14px; border: 1px solid var(--border);
+  background: var(--bg-secondary, rgba(127,127,127,.08)); display: grid; place-items: center; cursor: zoom-in; font-family: inherit; color: var(--accent); }
+.pub-thumb > img, .pub-thumb canvas { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+.pub-thumb-pdf, .pub-thumb-ph { width: 100%; height: 100%; display: grid; place-items: center; align-content: center; gap: 6px; }
+.pub-thumb-pdf i, .pub-thumb-ph i { font-size: 2rem; opacity: .75; }
+.pub-thumb-ph b { font: 600 .8rem 'JetBrains Mono', monospace; color: var(--text-muted); }
+.pub-thumb.empty { cursor: default; background: linear-gradient(160deg, rgba(0,180,216,.12), rgba(0,180,216,.03)); }
+.pub-thumb:not(.empty)::after { content: "\f00e"; font: 900 .9rem 'Font Awesome 6 Free'; position: absolute; right: 8px; bottom: 8px; width: 28px; height: 28px; display: grid; place-items: center;
+  border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; opacity: 0; transition: opacity .2s; }
+.pub-thumb:not(.empty):hover::after, .pub-thumb:focus-visible::after { opacity: 1; }
+.pub2 .pub-card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.pub-btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px; font: 600 .82rem inherit; font-family: inherit; line-height: 1;
+  color: var(--accent); background: transparent; border: 1px solid var(--accent); text-decoration: none; cursor: pointer; transition: background .2s, color .2s, transform .2s; }
+.pub-btn:hover { background: rgba(0, 180, 216, .14); transform: translateY(-1px); }
+.pub-btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.pub-btn-primary:hover { background: var(--accent-light, var(--accent)); color: #fff; }
+body.lg .pub-card.pub2 { -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: var(--lg-rim), 0 6px 18px rgba(0, 40, 60, .12); }
+body.lg .pub-card.pub2:hover { box-shadow: var(--lg-rim), 0 8px 22px rgba(0, 40, 60, .16), var(--lg-glow); }
+@media (max-width: 640px) {
+  .pub-card.pub2 { grid-template-columns: 76px minmax(0, 1fr); gap: 4px 14px; padding: 16px; }
+  .pub2 .pub-main { display: contents; }
+  .pub-thumb { width: 76px; grid-row: 1 / span 4; border-radius: 10px; }
+  .pub2 .pub-card-header, .pub2 .pub-authors, .pub2 .pub-venue { grid-column: 2; }
+  .pub2 .pub-card-actions { grid-column: 1 / -1; }
+}
+.pub2 .pub-card-actions button.pub-btn { padding: 8px 14px; border: 1px solid var(--accent); background: transparent; }
+.pub2 .pub-card-actions button.pub-btn:hover { background: rgba(0, 180, 216, .14); }
+.pub2 .pub-card-actions .pub-btn-primary { background: var(--accent); border-color: var(--accent); }
