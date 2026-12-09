@@ -82,8 +82,17 @@
     document.documentElement.addEventListener('pointerleave', () => setHot(null));
   }
 
+  // only react to changes that can move the pill (not to every class change on the page)
+  const GSEL = GROUPS.join(',');
+  const hitsGroup = n => n.nodeType === 1 && (n.matches(GSEL) || !!n.querySelector(GSEL) || !!n.closest(GSEL));
   new MutationObserver(list => {
-    if (list.some(m => !(m.target.classList && m.target.classList.contains('lg-pill')))) pills();
+    const move = list.some(m => {
+      const t = m.target;
+      if (t.classList && t.classList.contains('lg-pill')) return false;
+      if (m.type === 'attributes') return hitsGroup(t);
+      return hitsGroup(t) || [...m.addedNodes].some(hitsGroup);
+    });
+    if (move) pills();
   }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] });
   addEventListener('resize', pills);
   addEventListener('load', pills);
@@ -94,12 +103,19 @@
   // light that follows the pointer across glass cards
   const CARDS = '.research-card,.pub-card,.timeline-card,.skill-category,.award-card,.cert-item,.ptc-card,.coauthor,.contact-link,.card,.sect';
   if (!calm && matchMedia('(hover: hover)').matches) {
+    let moveEv = null;
     document.addEventListener('pointermove', e => {
-      const c = e.target.closest && e.target.closest(CARDS);
-      if (!c) return;
-      const r = c.getBoundingClientRect();
-      c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-      c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      const first = !moveEv;
+      moveEv = e;
+      if (!first) return;
+      requestAnimationFrame(() => {   // at most one repaint per frame
+        const ev = moveEv; moveEv = null;
+        const c = ev.target.closest && ev.target.closest(CARDS);
+        if (!c) return;
+        const r = c.getBoundingClientRect();
+        c.style.setProperty('--mx', (ev.clientX - r.left) + 'px');
+        c.style.setProperty('--my', (ev.clientY - r.top) + 'px');
+      });
     }, { passive: true });
     document.addEventListener('pointerout', e => {
       const c = e.target.closest && e.target.closest(CARDS);

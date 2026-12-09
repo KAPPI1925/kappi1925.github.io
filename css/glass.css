@@ -171,3 +171,15 @@ body.lg :is(.social-link, .footer-links a, .btn-outline, .theme-toggle):hover i 
 :root:not([data-theme="light"]) body.lg:not(.lg-admin) { --text-secondary: #dbe7ea; --text-muted: #c3d5da; }
 :root[data-theme="light"] body.lg:not(.lg-admin) { --text-secondary: #334155; --text-muted: #55677d; }
 :root:not([data-theme="light"]) body.lg :is(.stat-label, .stat-sub, .hero-cite-chart, .hero-cite-chart *) { color: #fff; opacity: 1; }
+
+/* ── smoothness ──
+   A live blur on every card has to be redone each frame over the moving background; the
+   background is already soft, so the cards keep their glass fill and edge without it. */
+body.lg :is(.research-card, .pub-card, .timeline-card, .skill-category, .award-card, .cert-item, .ptc-card, .coauthor,
+            .contact-link, .cite-box, .card, .sect, .btn-outline, .social-link, .theme-toggle, .stat-item, .pub-tag) {
+  -webkit-backdrop-filter: none; backdrop-filter: none; }
+.lg-aurora { contain: layout paint style; }
+/* the background rests while the page is being scrolled, so scrolling gets the whole frame budget */
+body.lg.is-scrolling .lg-aurora i { animation-play-state: paused; }
+/* progress bar moves with transform (compositor) instead of width (layout) */
+.scroll-progress { width: 100% !important; transform-origin: 0 50%; transform: scaleX(var(--p, 0)); transition: none !important; will-change: transform; }

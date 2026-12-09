@@ -66,16 +66,7 @@
     setTimeout(() => navbar.classList.add('visible'), 200);
 
     // Scroll behavior
-    let lastScroll = 0;
-    window.addEventListener('scroll', () => {
-      const scrollY = window.scrollY;
-      if (scrollY > 50) {
-        navbar.classList.add('scrolled');
-      } else {
-        navbar.classList.remove('scrolled');
-      }
-      lastScroll = scrollY;
-    });
+    onScrollFrame(() => navbar.classList.toggle('scrolled', window.scrollY > 50));
 
     // Hamburger toggle
     function toggleMobile() {
@@ -136,15 +127,32 @@
     sections.forEach(s => observer.observe(s));
   }
 
+  // ─── One scroll listener for everything (passive, at most once per frame) ───
+  // Also marks the page as "scrolling" so the decorative background can rest meanwhile.
+  const scrollJobs = [];
+  let scrollTick = false, scrollTimer = 0;
+  function onScrollFrame(fn) {
+    scrollJobs.push(fn);
+    fn();
+    if (scrollJobs.length > 1) return;
+    window.addEventListener('scroll', () => {
+      document.body.classList.add('is-scrolling');
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => document.body.classList.remove('is-scrolling'), 160);
+      if (scrollTick) return;
+      scrollTick = true;
+      requestAnimationFrame(() => { scrollTick = false; scrollJobs.forEach(f => f()); });
+    }, { passive: true });
+  }
+
   // ─── Scroll Progress Bar ────────────────────────────────
   function initScrollProgress() {
     const bar = document.getElementById('scroll-progress');
     if (!bar) return;
-    window.addEventListener('scroll', () => {
-      const scrollTop = window.scrollY;
+    // transform instead of width: no layout work on every scroll frame
+    onScrollFrame(() => {
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = (scrollTop / docHeight) * 100;
-      bar.style.width = progress + '%';
+      bar.style.setProperty('--p', docHeight > 0 ? Math.min(1, window.scrollY / docHeight).toFixed(4) : 0);
     });
   }
 
@@ -152,9 +160,7 @@
   function initScrollToTop() {
     const btn = document.getElementById('scroll-top');
     if (!btn) return;
-    window.addEventListener('scroll', () => {
-      btn.classList.toggle('visible', window.scrollY > 400);
-    });
+    onScrollFrame(() => btn.classList.toggle('visible', window.scrollY > 400));
     btn.addEventListener('click', () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });

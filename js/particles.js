@@ -16,9 +16,16 @@ class ParticleSystem {
     this.connectionDistance = 120;
     this.particleSpeed = 0.3;
 
+    this.visible = true;
     this.init();
     this.bindEvents();
-    this.animate();
+    this.start();
+  }
+
+  // run only while the hero is on screen and the tab is visible
+  start() {
+    if (this.animationId || !this.visible || document.hidden) return;
+    this.animationId = requestAnimationFrame(() => this.animate());
   }
 
   init() {
@@ -64,10 +71,18 @@ class ParticleSystem {
   }
 
   bindEvents() {
+    let rt = 0;
     window.addEventListener('resize', () => {
-      this.resize();
-      this.createParticles();
+      clearTimeout(rt);
+      rt = setTimeout(() => { this.resize(); this.createParticles(); }, 200);
     });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(es => {
+        this.visible = es[es.length - 1].isIntersecting;
+        if (this.visible) this.start();
+      }).observe(this.canvas);
+    }
+    document.addEventListener('visibilitychange', () => this.start());
 
     // Track mouse for parallax effect
     if (this.canvas.parentElement) {
@@ -126,24 +141,26 @@ class ParticleSystem {
     const primaryColor = this.isDark ? '0, 180, 216' : '2, 132, 199';
     const secondaryColor = this.isDark ? '6, 214, 160' : '5, 150, 105';
 
-    // Draw connections
-    for (let i = 0; i < this.particles.length; i++) {
-      for (let j = i + 1; j < this.particles.length; j++) {
-        const dx = this.particles[i].x - this.particles[j].x;
-        const dy = this.particles[i].y - this.particles[j].y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-
-        if (dist < this.connectionDistance) {
-          const opacity = (1 - dist / this.connectionDistance) * 0.15;
-          this.ctx.beginPath();
-          this.ctx.strokeStyle = `rgba(${primaryColor}, ${opacity})`;
-          this.ctx.lineWidth = 0.5;
-          this.ctx.moveTo(this.particles[i].x, this.particles[i].y);
-          this.ctx.lineTo(this.particles[j].x, this.particles[j].y);
-          this.ctx.stroke();
+    // Draw connections: one path per opacity step instead of one draw call per line
+    const BUCKETS = 5, maxD2 = this.connectionDistance * this.connectionDistance;
+    const paths = Array.from({ length: BUCKETS }, () => new Path2D());
+    const P = this.particles;
+    for (let i = 0; i < P.length; i++) {
+      for (let j = i + 1; j < P.length; j++) {
+        const dx = P[i].x - P[j].x, dy = P[i].y - P[j].y;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < maxD2) {
+          const b = Math.min(BUCKETS - 1, Math.floor((1 - Math.sqrt(d2) / this.connectionDistance) * BUCKETS));
+          paths[b].moveTo(P[i].x, P[i].y);
+          paths[b].lineTo(P[j].x, P[j].y);
         }
       }
     }
+    this.ctx.lineWidth = 0.5;
+    paths.forEach((path, b) => {
+      this.ctx.strokeStyle = `rgba(${primaryColor}, ${(((b + 0.5) / BUCKETS) * 0.15).toFixed(3)})`;
+      this.ctx.stroke(path);
+    });
 
     // Draw particles
     this.particles.forEach(p => {
@@ -178,6 +195,7 @@ class ParticleSystem {
   }
 
   animate() {
+    if (!this.visible || document.hidden) { this.animationId = null; return; }
     this.update();
     this.draw();
     this.animationId = requestAnimationFrame(() => this.animate());
