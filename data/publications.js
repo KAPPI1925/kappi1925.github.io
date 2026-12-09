@@ -94,7 +94,8 @@ const PUBLICATIONS = {
         "Machine Learning",
         "GIS"
       ],
-      "coverImage": ""
+      "coverImage": "images/covers/s43621-026-04510-0_reference.jpg",
+      "pdf": "papers/s43621-026-04510-0_reference.pdf"
     },
     {
       "title": "YOLO Deep Learning Algorithm for Object Detection in Agriculture: A Review",
@@ -111,10 +112,33 @@ const PUBLICATIONS = {
         "Agriculture",
         "Review"
       ],
-      "coverImage": ""
+      "coverImage": "images/covers/jae-55-4-1641 (1).jpg",
+      "pdf": "papers/jae-55-4-1641 (1).pdf"
     }
   ],
   "popularArticles": [
+    {
+      "title": "Digital Soil Mapping",
+      "authors": "<b>Kamalesh Kanna Shanmuganathan</b>, Karthikkumar A, Manikandan S,  Arunpandi P,  Barathraj D",
+      "year": "2026",
+      "publisher": "",
+      "url": "",
+      "abstract": "",
+      "tags": [],
+      "coverImage": "images/covers/2026 Popular Article -Sabujeema May 2026 - Digital Soil Mapping.jpg",
+      "pdf": "papers/2026 Popular Article -Sabujeema May 2026 - Digital Soil Mapping.pdf"
+    },
+    {
+      "title": "Challenges in the Adoption of Drone  Technology",
+      "authors": "Karthikkumar A, <b>Kamalesh Kanna Shanmuganathan</b>, Manikandan S",
+      "year": "2025",
+      "publisher": "SABUJEEMA Agri Newsletter",
+      "url": "",
+      "abstract": "",
+      "tags": [],
+      "coverImage": "images/covers/2025 Popular Article - Sabujeema Dec 2025 - Challenges in the Adoption of Drone Technology.jpg",
+      "pdf": "papers/2025 Popular Article - Sabujeema Dec 2025 - Challenges in the Adoption of Drone Technology.pdf"
+    },
     {
       "title": "YOLO in Floriculture: The Next Big Shift in Smart Flower Farming",
       "authors": "Keerthivasan Ragupathi, <b>Kamalesh Kanna Shanmuganathan</b>, Nithish Kumar G, Akshya A",
@@ -128,10 +152,22 @@ const PUBLICATIONS = {
         "Smart Farming",
         "Computer Vision"
       ],
-      "coverImage": ""
+      "coverImage": "images/covers/1766144482490-32-35.jpg",
+      "pdf": "papers/1766144482490-32-35.pdf"
     }
   ],
   "books": [
+    {
+      "title": "",
+      "authors": "",
+      "year": "",
+      "publisher": "",
+      "isbn": "",
+      "url": "",
+      "abstract": "",
+      "tags": [],
+      "coverImage": ""
+    },
     {
       "title": "Soil Resource Characterization and Evaluation of the Coimbatore Forest Division",
       "authors": "<b>Kamalesh Kanna Shanmuganathan</b>",
