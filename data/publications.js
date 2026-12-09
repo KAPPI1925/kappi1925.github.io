@@ -281,7 +281,7 @@ const PUBLICATIONS = {
         "Deep Learning",
         "Soil Classification"
       ],
-      "coverImage": ""
+      "coverImage": "images/covers/InGARSS61818.2024.10984388_p1.jpg"
     },
     {
       "title": "Deep Learning for Jasmine Bud Classification: Advancing Smart Agriculture Through YOLO-Based Vision Systems",
