@@ -299,7 +299,7 @@ const PUBLICATIONS = {
         "Object Detection",
         "Smart Agriculture"
       ],
-      "coverImage": "images/covers/Conference Presentations - Deep Learning for Jasmine Bud Classification.png"
+      "coverImage": "images/covers/download.png"
     }
   ],
   "reviewerRoles": [
