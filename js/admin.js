@@ -457,7 +457,7 @@
     const pick = h('input', { type: 'file', multiple: true, accept: 'image/*,application/pdf', style: 'display:none' });
     pick.addEventListener('change', async () => {
       const a = [].concat(parent[k] || []).filter(Boolean);
-      for (const f of pick.files) a.push(await stageFile(f, folderFor(path)));
+      for (const f of pick.files) { const p = await stageFile(f, folderFor(path)); a.push(p); if (path[0] === 'publications' && !parent.coverImage && /^image\//.test(f.type)) parent.coverImage = p; }
       set(a); refresh();
     });
     box.append(pick, h('button', { class: 'small', onclick: () => pick.click() }, '+ Upload certificate file(s)'));

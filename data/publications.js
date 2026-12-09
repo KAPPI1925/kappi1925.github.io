@@ -310,7 +310,8 @@ const PUBLICATIONS = {
       "url": "https://orcid.org/0009-0003-8971-9221",
       "description": "Contributing to quality assessment and advancement of remote sensing research publications.",
       "abstract": "Recognised by Springer Nature with a reviewer certificate for reviewing 7 manuscripts in 2025 for the Journal of the Indian Society of Remote Sensing.",
-      "certificatePath": "certifications/Reviewer certificate/Spinger 2025 reviewer certificate_page_1.jpg"
+      "certificatePath": "certifications/Reviewer certificate/Spinger 2025 reviewer certificate_page_1.jpg",
+      "coverImage": "images/covers/Reviewer - Springer 2025 reviewer certificate.jpg"
     }
   ],
   "patents": [
@@ -324,7 +325,8 @@ const PUBLICATIONS = {
         "Sensor Device",
         "Design Registration"
       ],
-      "certificatePath": "certifications/Patent/2026 SOIL ORGANIC MATTER MONITORING DEVICE.jpg"
+      "certificatePath": "certifications/Patent/2026 SOIL ORGANIC MATTER MONITORING DEVICE.jpg",
+      "coverImage": "images/covers/Patent - Soil Organic Matter Monitoring Device.jpg"
     }
   ]
 };

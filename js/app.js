@@ -510,8 +510,10 @@
       const encodedCertPaths = certPaths.map(p => encodeURIComponent(p));
       const title = escapeAttr(item.title);
       const pdf = item.pdf ? encodeURIComponent(item.pdf) : '';
-      const open = pdf || (item.coverImage ? encodeURIComponent(item.coverImage) : '');
-      const picture = item.coverImage ? `<img src="${encodeURI(item.coverImage)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'fas fa-file-alt'}))">`
+      const certImg = certPaths.find(p => /\.(jpe?g|png|webp|gif)$/i.test(p)) || '';
+      const cover = item.coverImage || certImg;
+      const open = pdf || (certImg && (key === 'patents' || key === 'reviewerRoles' || !item.coverImage) ? encodeURIComponent(certImg) : (item.coverImage ? encodeURIComponent(item.coverImage) : ''));
+      const picture = cover ? `<img src="${encodeURI(cover)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('i'),{className:'fas fa-file-alt'}))">`
         : item.pdf ? `<span class="pub-thumb-pdf" data-src="${encodeURI(item.pdf)}"><i class="fas fa-file-pdf"></i></span>`
         : `<span class="pub-thumb-ph"><i class="fas ${PUB_ICON[key] || 'fa-file-alt'}"></i><b>${item.year || ''}</b></span>`;
       return `
