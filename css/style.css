@@ -4,7 +4,7 @@
    ============================================================ */
 
 /* ─── Google Fonts ──────────────────────────────────────── */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap');
 
 /* ─── CSS Custom Properties (Theme Variables) ──────────── */
 :root {
@@ -108,7 +108,7 @@ html {
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   background-color: var(--bg-primary);
   color: var(--text-primary);
   line-height: 1.7;
@@ -543,7 +543,7 @@ section {
 .hero-title {
   font-size: 1.2rem;
   color: var(--text-secondary);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'IBM Plex Mono', monospace;
   font-weight: 400;
   display: flex;
   align-items: center;
@@ -576,7 +576,7 @@ section {
   font-weight: 800;
   color: var(--accent);
   line-height: 1.2;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'IBM Plex Mono', monospace;
 }
 
 .stat-label {
@@ -918,7 +918,7 @@ section {
 }
 
 .pub-card .pub-year {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'IBM Plex Mono', monospace;
   font-size: 0.85rem;
   color: var(--accent);
   background: var(--tag-bg);
@@ -1115,7 +1115,7 @@ section {
 }
 
 .timeline-card .timeline-year {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'IBM Plex Mono', monospace;
   font-size: 0.8rem;
   color: var(--text-muted);
   margin-bottom: 8px;
@@ -1207,7 +1207,7 @@ section {
 }
 
 .skill-level {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'IBM Plex Mono', monospace;
   font-size: 0.75rem;
   color: var(--text-muted);
 }
@@ -1379,7 +1379,7 @@ section {
 }
 
 .cert-item-year {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'IBM Plex Mono', monospace;
   font-size: 0.8rem;
   color: var(--text-muted);
   margin-top: 2px;
@@ -1454,7 +1454,7 @@ section {
 }
 
 .cert-sub-item-year {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'IBM Plex Mono', monospace;
   font-size: 0.75rem;
   color: var(--text-muted);
   white-space: nowrap;
@@ -1522,7 +1522,7 @@ section {
 }
 
 .award-card .award-year {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'IBM Plex Mono', monospace;
   font-size: 0.85rem;
   color: var(--gold);
   font-weight: 600;
@@ -1763,7 +1763,7 @@ footer .footer-links {
 
 .lightbox-counter {
   color: rgba(255, 255, 255, 0.6);
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'IBM Plex Mono', monospace;
   font-size: 0.85rem;
   margin-left: 16px;
 }
@@ -1943,7 +1943,7 @@ button.pub-cert-btn {
 .cert-view-btn.medal-btn:hover { background: var(--medal); color: #000; }
 
 /* ─── Google Scholar add-ons (js/scholar.js) ───────────── */
-.stat-sub { font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; font-family: 'JetBrains Mono', monospace; min-height: 1em; }
+.stat-sub { font-size: 0.68rem; color: var(--text-muted); margin-top: 2px; font-family: 'IBM Plex Mono', monospace; min-height: 1em; }
 .hero-cite-chart { margin: -12px 0 28px; animation: fadeSlideUp 0.6s ease both; }
 .hero-cite-chart[hidden] { display: none; }
 .cc-title { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; font-weight: 500; }
@@ -1951,15 +1951,15 @@ button.pub-cert-btn {
 .hero-cite-chart svg { overflow: visible; display: block; }
 .cc-bar { fill: var(--accent); opacity: 0.85; transition: opacity var(--transition-fast); }
 .hero-cite-chart g:hover .cc-bar { opacity: 1; }
-.cc-val { fill: var(--text-secondary); font: 600 11px 'JetBrains Mono', monospace; text-anchor: middle; }
-.cc-year { fill: var(--text-muted); font: 500 10px 'JetBrains Mono', monospace; text-anchor: middle; }
+.cc-val { fill: var(--text-secondary); font: 600 11px 'IBM Plex Mono', monospace; text-anchor: middle; }
+.cc-year { fill: var(--text-muted); font: 500 10px 'IBM Plex Mono', monospace; text-anchor: middle; }
 
 .pub-sort { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin: -20px 0 16px; font-size: 0.8rem; color: var(--text-muted); }
 .pub-sort-btn { background: none; border: 1px solid var(--border); color: var(--text-secondary); border-radius: var(--border-radius-full); padding: 4px 12px; font: 600 0.78rem inherit; font-family: inherit; cursor: pointer; transition: all var(--transition-fast); }
 .pub-sort-btn:hover { border-color: var(--accent); color: var(--accent); }
 .pub-sort-btn.active { background: var(--tag-bg); border-color: var(--accent); color: var(--accent); }
 
-.pub-cited-badge { font: 600 0.78rem 'JetBrains Mono', monospace; color: var(--gold); background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.35); padding: 3px 10px; border-radius: var(--border-radius-full); white-space: nowrap; text-decoration: none; transition: all var(--transition-fast); }
+.pub-cited-badge { font: 600 0.78rem 'IBM Plex Mono', monospace; color: var(--gold); background: rgba(251, 191, 36, 0.1); border: 1px solid rgba(251, 191, 36, 0.35); padding: 3px 10px; border-radius: var(--border-radius-full); white-space: nowrap; text-decoration: none; transition: all var(--transition-fast); }
 .pub-cited-badge:hover { background: var(--gold); color: #000; }
 [data-theme="light"] .pub-cited-badge { color: #b7791f; border-color: rgba(183, 121, 31, 0.4); }
 .pub-scholar-record { font-size: 0.8rem; color: var(--text-secondary); margin: -4px 0 10px; }
@@ -1968,7 +1968,7 @@ button.pub-cert-btn {
 .pub-spark-label { font-size: 0.7rem; color: var(--text-muted); align-self: center; margin-right: 6px; }
 .pub-spark-col { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; width: 18px; }
 .pub-spark-bar { width: 12px; background: var(--accent); border-radius: 2px 2px 0 0; opacity: 0.8; }
-.pub-spark-year { font: 500 0.6rem 'JetBrains Mono', monospace; color: var(--text-muted); }
+.pub-spark-year { font: 500 0.6rem 'IBM Plex Mono', monospace; color: var(--text-muted); }
 .pub-card-actions { flex-wrap: wrap; }
 button.pub-cite-btn { background: none; border: none; padding: 0; font-family: inherit; cursor: pointer; }
 
@@ -1979,10 +1979,10 @@ button.pub-cite-btn { background: none; border: none; padding: 0; font-family: i
 .ptc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
 .ptc-card { text-align: left; display: flex; flex-direction: column; gap: 6px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--border-radius); padding: 16px; color: inherit; font-family: inherit; cursor: pointer; transition: all var(--transition-normal); }
 .ptc-card:hover { border-color: var(--border-hover); transform: translateY(-2px); }
-.ptc-rank { font: 700 0.75rem 'JetBrains Mono', monospace; color: var(--accent); }
+.ptc-rank { font: 700 0.75rem 'IBM Plex Mono', monospace; color: var(--accent); }
 .ptc-name { font-size: 0.9rem; font-weight: 600; color: var(--text-primary); line-height: 1.4; }
 .ptc-venue { font-size: 0.75rem; color: var(--text-muted); font-style: italic; }
-.ptc-cites { font: 600 0.78rem 'JetBrains Mono', monospace; color: var(--gold); margin-top: auto; }
+.ptc-cites { font: 600 0.78rem 'IBM Plex Mono', monospace; color: var(--gold); margin-top: auto; }
 [data-theme="light"] .ptc-cites { color: #b7791f; }
 @keyframes pubFlash { 0%, 100% { box-shadow: none; } 30% { box-shadow: 0 0 0 2px var(--accent), var(--shadow-glow); } }
 .pub-card.pub-flash { animation: pubFlash 1.6s ease; }
@@ -1990,7 +1990,7 @@ button.pub-cite-btn { background: none; border: none; padding: 0; font-family: i
 .coauthor-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
 .coauthor { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--border-radius); text-decoration: none; transition: border-color var(--transition-fast); }
 .coauthor:hover { border-color: var(--border-hover); }
-.coauthor-avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--tag-bg); color: var(--accent); font: 700 0.8rem 'JetBrains Mono', monospace; }
+.coauthor-avatar { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--tag-bg); color: var(--accent); font: 700 0.8rem 'IBM Plex Mono', monospace; }
 .coauthor-text { display: flex; flex-direction: column; min-width: 0; }
 .coauthor-name { font-size: 0.85rem; font-weight: 600; color: var(--text-primary); }
 .coauthor-aff { font-size: 0.72rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -2006,7 +2006,7 @@ button.pub-cite-btn { background: none; border: none; padding: 0; font-family: i
 .cite-row > .cite-copy + .cite-copy { grid-column: 3; }
 .cite-style { font-size: 0.8rem; font-weight: 700; color: var(--accent); padding-top: 2px; }
 .cite-text { font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; word-break: break-word; }
-.cite-bib { font: 0.75rem/1.5 'JetBrains Mono', monospace; white-space: pre-wrap; margin: 0; }
+.cite-bib { font: 0.75rem/1.5 'IBM Plex Mono', monospace; white-space: pre-wrap; margin: 0; }
 .cite-copy { background: var(--tag-bg); border: 1px solid var(--accent); color: var(--accent); border-radius: var(--border-radius-full); padding: 4px 10px; font: 600 0.72rem inherit; font-family: inherit; cursor: pointer; white-space: nowrap; text-decoration: none; text-align: center; }
 .cite-copy:hover { background: var(--accent); color: #fff; }
 .cite-note { font-size: 0.72rem; color: var(--text-muted); margin-top: 10px; }
@@ -2119,7 +2119,7 @@ button.pub-cite-btn { background: none; border: none; padding: 0; font-family: i
   gap: 12px;
   padding: 8px 14px;
   color: var(--lb-text);
-  font: 600 0.8rem 'JetBrains Mono', monospace;
+  font: 600 0.8rem 'IBM Plex Mono', monospace;
   border-bottom: 1px solid var(--lb-line);
 }
 .pdf-tools { display: inline-flex; align-items: center; gap: 6px; }
@@ -2281,7 +2281,7 @@ a.ca-photo:hover { scale: 1.1; box-shadow: 0 0 16px var(--accent-glow); color: #
 .pub-thumb > img, .pub-thumb canvas { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
 .pub-thumb-pdf, .pub-thumb-ph { width: 100%; height: 100%; display: grid; place-items: center; align-content: center; gap: 6px; }
 .pub-thumb-pdf i, .pub-thumb-ph i { font-size: 2rem; opacity: .75; }
-.pub-thumb-ph b { font: 600 .8rem 'JetBrains Mono', monospace; color: var(--text-muted); }
+.pub-thumb-ph b { font: 600 .8rem 'IBM Plex Mono', monospace; color: var(--text-muted); }
 .pub-thumb.empty { cursor: default; background: linear-gradient(160deg, rgba(0,180,216,.12), rgba(0,180,216,.03)); }
 .pub-thumb:not(.empty)::after { content: "\f00e"; font: 900 .9rem 'Font Awesome 6 Free'; position: absolute; right: 8px; bottom: 8px; width: 28px; height: 28px; display: grid; place-items: center;
   border-radius: 50%; background: rgba(0,0,0,.55); color: #fff; opacity: 0; transition: opacity .2s; }
