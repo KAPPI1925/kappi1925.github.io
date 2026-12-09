@@ -382,16 +382,47 @@
     return p;
   }
   // first page of a PDF as a JPEG, for the preview picture beside a publication
-  async function pdfCover(file) {
+  async function pdfCover(file, pageNo) {
     const lib = await window.PdfViewer.load();
     const doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
-    const page = await doc.getPage(1), v0 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: 720 / v0.width });
+    const page = await doc.getPage(pageNo || 1), v0 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: 720 / v0.width });
     const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
     const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
     await page.render({ canvasContext: g, viewport: vp, intent: 'print' }).promise;
     doc.destroy();
     const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.82));
     return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
+  }
+  // popup: which page of the uploaded PDF becomes the preview picture?
+  // resolves to a page number, 0 (no picture), -1 (keep the current picture) or null (upload cancelled)
+  async function pickPdfPage(file, hasCover) {
+    const lib = await window.PdfViewer.load();
+    const doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+    return new Promise(resolve => {
+      let chosen = 1, done = false;
+      const grid = h('div', { class: 'pagegrid' }), note = h('p', { class: 'hint' }, 'Page ' + chosen + ' selected.');
+      const pick = n => { chosen = n; grid.querySelectorAll('.pg').forEach(x => x.classList.toggle('on', Number(x.dataset.n) === n)); note.textContent = 'Page ' + n + ' selected.'; };
+      const finish = v => { done = true; doc.destroy(); m.close(); resolve(v); };
+      const m = API.modal('Choose the preview picture', h('div', null,
+        h('p', { class: 'hint' }, doc.numPages + ' page(s) in this PDF. Click the page to show beside the publication on your site.'), grid, note,
+        h('div', { class: 'toolbar' }, h('button', { class: 'primary', onclick: () => finish(chosen) }, 'Use this page'),
+          hasCover ? h('button', { onclick: () => finish(-1) }, 'Keep the current picture') : null,
+          h('button', { onclick: () => finish(0) }, 'No picture'),
+          h('button', { class: 'danger', onclick: () => finish(null) }, 'Cancel upload'))), true);
+      m.onClose(() => { if (!done) { done = true; doc.destroy(); resolve(null); } });
+      (async () => {
+        for (let n = 1; n <= Math.min(doc.numPages, 60) && !done; n++) {
+          const cell = h('button', { type: 'button', class: 'pg' + (n === 1 ? ' on' : ''), 'data-n': String(n), title: 'Page ' + n, onclick: () => pick(n) }, h('span', null, String(n)));
+          grid.append(cell);
+          try {
+            const page = await doc.getPage(n), v0 = page.getViewport({ scale: 1 }), vp = page.getViewport({ scale: 170 / v0.width });
+            const c = document.createElement('canvas'); c.width = Math.round(vp.width); c.height = Math.round(vp.height);
+            await page.render({ canvasContext: c.getContext('2d'), viewport: vp, intent: 'print' }).promise;
+            cell.prepend(c);
+          } catch (e) { /* leave the number only */ }
+        }
+      })();
+    });
   }
   // preview picture / PDF of a publication: type a path, or upload (a PDF also makes the picture when none is set)
   function mediaWidget(parent, k) {
@@ -402,9 +433,11 @@
     pick.addEventListener('change', async () => {
       const f = pick.files[0]; if (!f) return;
       try {
+        let page = 1;
+        if (isPdf) { page = await pickPdfPage(f, !!parent.coverImage); if (page === null) { say('Upload cancelled.', 'err'); return render(); } }
         parent[k] = await stageFile(f, isPdf ? 'papers' : 'images/covers');
-        if (isPdf && !parent.coverImage) parent.coverImage = await stageFile(await pdfCover(f), 'images/covers');
-        touch(); say(isPdf ? 'PDF staged' + (parent.coverImage ? ', with a preview picture made from its first page.' : '.') : 'Picture staged.', 'ok'); render();
+        if (isPdf && page > 0) parent.coverImage = await stageFile(await pdfCover(f, page), 'images/covers');
+        touch(); say(isPdf ? 'PDF staged' + (page > 0 ? ', with page ' + page + ' as the preview picture.' : page === -1 ? ', keeping the current picture.' : ', with no preview picture.') : 'Picture staged.', 'ok'); render();
       } catch (e) { say(e.message, 'err'); render(); }
     });
     return labelled(isPdf ? 'Full text (PDF shown on the site)' : 'Preview picture', h('div', null, inp,
