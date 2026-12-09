@@ -158,17 +158,6 @@ const PUBLICATIONS = {
   ],
   "books": [
     {
-      "title": "",
-      "authors": "",
-      "year": "",
-      "publisher": "",
-      "isbn": "",
-      "url": "",
-      "abstract": "",
-      "tags": [],
-      "coverImage": ""
-    },
-    {
       "title": "Soil Resource Characterization and Evaluation of the Coimbatore Forest Division",
       "authors": "<b>Kamalesh Kanna Shanmuganathan</b>",
       "year": "2025",
