@@ -149,7 +149,26 @@
   ['click', 'keydown'].forEach(ev => document.addEventListener(ev, () => { if (S.token) resetLock(); }));
   function refresh() { const y = scrollY; render(); scrollTo(0, y); }
 
+  // keep opened sections open when the page is redrawn after an edit (same tab only)
+  let lastTab = null;
+  const detailsPath = d => {
+    const out = [];
+    for (let n = d; n && n !== $app; n = n.parentElement) {
+      if (n.tagName === 'DETAILS') out.push([...n.parentElement.children].filter(c => c.tagName === 'DETAILS').indexOf(n));
+    }
+    return out.reverse().join('/');
+  };
   function render() {
+    const keep = lastTab === S.tab ? [...$app.querySelectorAll('details[open]')].map(detailsPath) : [];
+    lastTab = S.tab;
+    renderNow();
+    if (keep.length) {
+      const open = new Set(keep);
+      $app.querySelectorAll('details').forEach(d => { if (open.has(detailsPath(d))) d.open = true; });
+    }
+  }
+
+  function renderNow() {
     $app.innerHTML = '';
     if (!S.token) return $app.append(lockScreen());
     if (API.shell && S.docs.activities) { API.shell($app); updatePending(); return; }
