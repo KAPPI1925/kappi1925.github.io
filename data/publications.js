@@ -55,7 +55,8 @@ const PUBLICATIONS = {
         "Sentinel-2",
         "Machine Learning"
       ],
-      "coverImage": ""
+      "coverImage": "images/covers/PST-ePrint-6260-article_p1.jpg",
+      "pdf": "papers/PST-ePrint-6260-article.pdf"
     },
     {
       "title": "Data Mining Techniques for LULC Analysis Using Sparse Labels and Multisource Data Integration for the Hilly Terrain of Nilgiris District, Tamil Nadu, India",
@@ -73,7 +74,7 @@ const PUBLICATIONS = {
         "SVM",
         "Random Forest"
       ],
-      "coverImage": ""
+      "coverImage": "images/covers/s12145-024-01586-y_p1.jpg"
     }
   ],
   "reviewArticles": [
