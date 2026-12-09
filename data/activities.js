@@ -482,5 +482,12 @@ const ACTIVITIES = {
       "certificatePath": "certifications/Awards/SimplyGIS - Champion Kamalesh Kanna S.jpg"
     }
   ],
-  "memberships": []
+  "memberships": [
+    {
+      "title": "SOCIETY FOR AGRICULTURE ALLIED SCIENCES AND TECHNOLOGY",
+      "year": "2026",
+      "duration": "Lifetime",
+      "certificatePath": "certifications/Membership/2025 SAAST Lifetime Membership form.jpg"
+    }
+  ]
 };
