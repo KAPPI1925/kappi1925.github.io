@@ -1,9 +1,9 @@
 {
- "citations": 101,
+ "citations": 102,
  "h_index": 2,
  "i10_index": 2,
  "since_year": 2021,
- "citations_since": 101,
+ "citations_since": 102,
  "h_index_since": 2,
  "i10_index_since": 2,
  "graph": [
@@ -13,7 +13,7 @@
   },
   {
    "year": 2026,
-   "citations": 64
+   "citations": 65
   }
  ],
  "profile_url": "https://scholar.google.com/citations?user=HGfTEjkAAAAJ&hl=en",
@@ -24,7 +24,7 @@
    "authors": "K Kanna, K Ramalingam, P Pazhanivelan, R Jagadeeswaran, PC Prabu",
    "publication": "Journal of Agricultural Engineering 55 (4), 2024",
    "year": "2024",
-   "cited_by": 89,
+   "cited_by": 90,
    "cited_by_link": "https://scholar.google.com/scholar?oi=bibs&hl=en&cites=4006049037578166183",
    "cites_id": "4006049037578166183"
   },
@@ -162,5 +162,5 @@
   }
  ],
  "source": "Google Scholar (via SerpApi)",
- "updated": "2026-12-01"
+ "updated": "2026-12-10"
 }
