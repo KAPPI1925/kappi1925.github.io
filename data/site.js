@@ -3,6 +3,6 @@ const SITE = {
   "heroPublications": 13,
   "hidden": [],
   "order": [],
-  "accent": "#00bbe0",
+  "accent": "",
   "photo": ""
 };
