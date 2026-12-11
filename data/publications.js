@@ -226,7 +226,7 @@ const PUBLICATIONS = {
         "GIS",
         "Climate Hazards"
       ],
-      "coverImage": ""
+      "coverImage": "images/covers/Final Book - 27fbb3a5-27bf-4ce7-9fca-0a25ea04ad92 (print)_page_1.jpg"
     },
     {
       "title": "Remote Sensing Applications in Sustainable Agriculture and Food Systems",
